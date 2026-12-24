@@ -1,0 +1,2420 @@
+{
+ "species": [
+  {
+   "id": "kapok",
+   "name": "Pillar kapok",
+   "class": "giant",
+   "glb": "kapok.glb",
+   "variants": 2,
+   "height": [
+    40,
+    52
+   ],
+   "trunkR": 1.45,
+   "habitat": {
+    "forest": [
+     0.55,
+     1
+    ],
+    "moisture": [
+     0.45,
+     1
+    ],
+    "height": [
+     2,
+     460
+    ],
+    "slope": [
+     0,
+     0.6
+    ]
+   },
+   "density": 1.0,
+   "spacing": 17,
+   "harvest": "fiber",
+   "bark": "kapok",
+   "barkLayer": 0,
+   "leaf": "trees",
+   "leafLayer": 0,
+   "nominalHeight": [
+    51.96,
+    50.32
+   ],
+   "radius": [
+    24.05,
+    23.03
+   ],
+   "tris": [
+    [
+     14968,
+     5576,
+     1188
+    ],
+    [
+     14092,
+     5608,
+     1188
+    ]
+   ],
+   "imp": {
+    "albedo": "kapok_imp_albedo.webp",
+    "normal": "kapok_imp_normal.webp",
+    "cols": 8,
+    "rows": 4,
+    "elev": [
+     3,
+     20,
+     43,
+     68
+    ],
+    "cell": 128,
+    "size": [
+     [
+      49.06,
+      69.54
+     ],
+     [
+      46.99,
+      67.02
+     ]
+    ],
+    "azimuth": "camera direction = (cos a cos e, sin e, sin a cos e), a = col/8*2pi"
+   }
+  },
+  {
+   "id": "broadleaf",
+   "name": "Canopy laurel",
+   "class": "tree",
+   "glb": "broadleaf.glb",
+   "variants": 2,
+   "height": [
+    18,
+    27
+   ],
+   "trunkR": 0.42,
+   "habitat": {
+    "forest": [
+     0.32,
+     1
+    ],
+    "moisture": [
+     0.28,
+     1
+    ],
+    "height": [
+     2,
+     600
+    ],
+    "slope": [
+     0,
+     0.9
+    ]
+   },
+   "density": 1.25,
+   "spacing": 6.5,
+   "harvest": "branch",
+   "bark": "ridged",
+   "barkLayer": 5,
+   "leaf": "trees",
+   "leafLayer": 0,
+   "nominalHeight": [
+    24.69,
+    27.51
+   ],
+   "radius": [
+    9.67,
+    7.6
+   ],
+   "tris": [
+    [
+     8706,
+     2876,
+     678
+    ],
+    [
+     8690,
+     2874,
+     674
+    ]
+   ],
+   "imp": {
+    "albedo": "broadleaf_imp_albedo.webp",
+    "normal": "broadleaf_imp_normal.webp",
+    "cols": 8,
+    "rows": 4,
+    "elev": [
+     3,
+     20,
+     43,
+     68
+    ],
+    "cell": 128,
+    "size": [
+     [
+      19.72,
+      30.79
+     ],
+     [
+      15.51,
+      31.25
+     ]
+    ],
+    "azimuth": "camera direction = (cos a cos e, sin e, sin a cos e), a = col/8*2pi"
+   }
+  },
+  {
+   "id": "araucaria",
+   "name": "Scaled araucaria",
+   "class": "tree",
+   "glb": "araucaria.glb",
+   "variants": 2,
+   "height": [
+    26,
+    42
+   ],
+   "trunkR": 0.55,
+   "habitat": {
+    "forest": [
+     0.12,
+     0.85
+    ],
+    "moisture": [
+     0.12,
+     0.72
+    ],
+    "height": [
+     40,
+     900
+    ],
+    "slope": [
+     0,
+     1.1
+    ]
+   },
+   "density": 0.85,
+   "spacing": 8,
+   "harvest": "branch",
+   "bark": "araucaria",
+   "barkLayer": 2,
+   "leaf": "trees",
+   "leafLayer": 0,
+   "nominalHeight": [
+    40.65,
+    35.93
+   ],
+   "radius": [
+    8.41,
+    7.55
+   ],
+   "tris": [
+    [
+     7590,
+     2938,
+     696
+    ],
+    [
+     7334,
+     2936,
+     696
+    ]
+   ],
+   "imp": {
+    "albedo": "araucaria_imp_albedo.webp",
+    "normal": "araucaria_imp_normal.webp",
+    "cols": 8,
+    "rows": 4,
+    "elev": [
+     3,
+     20,
+     43,
+     68
+    ],
+    "cell": 128,
+    "size": [
+     [
+      17.16,
+      44.36
+     ],
+     [
+      15.4,
+      39.28
+     ]
+    ],
+    "azimuth": "camera direction = (cos a cos e, sin e, sin a cos e), a = col/8*2pi"
+   }
+  },
+  {
+   "id": "treefern",
+   "name": "Tree fern",
+   "class": "understory",
+   "glb": "treefern.glb",
+   "variants": 2,
+   "height": [
+    4.5,
+    9.5
+   ],
+   "trunkR": 0.17,
+   "habitat": {
+    "forest": [
+     0.42,
+     1
+    ],
+    "moisture": [
+     0.45,
+     1
+    ],
+    "height": [
+     2,
+     640
+    ],
+    "slope": [
+     0,
+     1
+    ]
+   },
+   "density": 1.3,
+   "spacing": 3.4,
+   "harvest": "fiber",
+   "bark": "treefern",
+   "barkLayer": 3,
+   "leaf": "ferns",
+   "leafLayer": 1,
+   "nominalHeight": [
+    7.75,
+    5.84
+   ],
+   "radius": [
+    3.77,
+    3.74
+   ],
+   "tris": [
+    [
+     1536,
+     328,
+     112
+    ],
+    [
+     1496,
+     328,
+     112
+    ]
+   ],
+   "imp": {
+    "albedo": "treefern_imp_albedo.webp",
+    "normal": "treefern_imp_normal.webp",
+    "cols": 8,
+    "rows": 4,
+    "elev": [
+     3,
+     20,
+     43,
+     68
+    ],
+    "cell": 128,
+    "size": [
+     [
+      7.7,
+      10.61
+     ],
+     [
+      7.63,
+      9.14
+     ]
+    ],
+    "azimuth": "camera direction = (cos a cos e, sin e, sin a cos e), a = col/8*2pi"
+   }
+  },
+  {
+   "id": "understory",
+   "name": "Drip-leaf tree",
+   "class": "understory",
+   "glb": "understory.glb",
+   "variants": 2,
+   "height": [
+    4.2,
+    7.5
+   ],
+   "trunkR": 0.08,
+   "habitat": {
+    "forest": [
+     0.3,
+     1
+    ],
+    "moisture": [
+     0.25,
+     1
+    ],
+    "height": [
+     2,
+     700
+    ],
+    "slope": [
+     0,
+     1
+    ]
+   },
+   "density": 1.2,
+   "spacing": 2.6,
+   "harvest": "branch",
+   "bark": "fig",
+   "barkLayer": 1,
+   "leaf": "trees",
+   "leafLayer": 0,
+   "nominalHeight": [
+    6.04,
+    7.85
+   ],
+   "radius": [
+    3.13,
+    2.8
+   ],
+   "tris": [
+    [
+     3564,
+     1176,
+     244
+    ],
+    [
+     3662,
+     1176,
+     242
+    ]
+   ],
+   "imp": {
+    "albedo": "understory_imp_albedo.webp",
+    "normal": "understory_imp_normal.webp",
+    "cols": 8,
+    "rows": 4,
+    "elev": [
+     3,
+     20,
+     43,
+     68
+    ],
+    "cell": 128,
+    "size": [
+     [
+      6.39,
+      8.51
+     ],
+     [
+      5.72,
+      9.44
+     ]
+    ],
+    "azimuth": "camera direction = (cos a cos e, sin e, sin a cos e), a = col/8*2pi"
+   }
+  },
+  {
+   "id": "swordfern",
+   "name": "Sword fern",
+   "class": "fern",
+   "glb": "swordfern.glb",
+   "variants": 2,
+   "height": [
+    0.7,
+    1.15
+   ],
+   "trunkR": 0,
+   "habitat": {
+    "forest": [
+     0.25,
+     1
+    ],
+    "moisture": [
+     0.3,
+     1
+    ],
+    "height": [
+     1,
+     800
+    ],
+    "slope": [
+     0,
+     1.2
+    ]
+   },
+   "density": 1.3,
+   "spacing": 0.9,
+   "harvest": null,
+   "bark": "treefern",
+   "barkLayer": 3,
+   "leaf": "ferns",
+   "leafLayer": 1,
+   "nominalHeight": [
+    0.79,
+    0.52
+   ],
+   "radius": [
+    1.03,
+    0.83
+   ],
+   "tris": [
+    [
+     648,
+     138,
+     32
+    ],
+    [
+     456,
+     96,
+     22
+    ]
+   ],
+   "imp": null
+  },
+  {
+   "id": "gunnera",
+   "name": "Giant gunnera",
+   "class": "shrub",
+   "glb": "gunnera.glb",
+   "variants": 2,
+   "height": [
+    1.5,
+    2.6
+   ],
+   "trunkR": 0,
+   "habitat": {
+    "forest": [
+     0.3,
+     1
+    ],
+    "moisture": [
+     0.55,
+     1
+    ],
+    "height": [
+     1,
+     560
+    ],
+    "slope": [
+     0,
+     1
+    ]
+   },
+   "density": 0.55,
+   "spacing": 2.4,
+   "harvest": "fiber",
+   "bark": "greenstem",
+   "barkLayer": 10,
+   "leaf": "ferns",
+   "leafLayer": 1,
+   "nominalHeight": [
+    1.75,
+    1.76
+   ],
+   "radius": [
+    2.01,
+    1.91
+   ],
+   "tris": [
+    [
+     1094,
+     306,
+     16
+    ],
+    [
+     800,
+     258,
+     12
+    ]
+   ],
+   "imp": null
+  },
+  {
+   "id": "berrybush",
+   "name": "Bloodbead bush",
+   "class": "shrub",
+   "glb": "berrybush.glb",
+   "variants": 2,
+   "height": [
+    1.1,
+    1.8
+   ],
+   "trunkR": 0,
+   "habitat": {
+    "forest": [
+     0.12,
+     0.95
+    ],
+    "moisture": [
+     0.2,
+     1
+    ],
+    "height": [
+     2,
+     700
+    ],
+    "slope": [
+     0,
+     1
+    ]
+   },
+   "density": 0.6,
+   "spacing": 1.6,
+   "harvest": "berry",
+   "bark": "ridged",
+   "barkLayer": 5,
+   "leaf": "ground",
+   "leafLayer": 2,
+   "nominalHeight": [
+    1.88,
+    1.2
+   ],
+   "radius": [
+    1.26,
+    1.01
+   ],
+   "tris": [
+    [
+     564,
+     252,
+     60
+    ],
+    [
+     486,
+     216,
+     60
+    ]
+   ],
+   "imp": null
+  },
+  {
+   "id": "grass",
+   "name": "Tuft grass",
+   "class": "ground",
+   "glb": "grass.glb",
+   "variants": 2,
+   "height": [
+    0.4,
+    0.75
+   ],
+   "trunkR": 0,
+   "habitat": {
+    "forest": [
+     0,
+     0.6
+    ],
+    "moisture": [
+     0.12,
+     0.9
+    ],
+    "height": [
+     1,
+     900
+    ],
+    "slope": [
+     0,
+     1.1
+    ]
+   },
+   "density": 1.0,
+   "spacing": 0.5,
+   "harvest": "fiber",
+   "bark": null,
+   "barkLayer": null,
+   "leaf": "ground",
+   "leafLayer": 2,
+   "nominalHeight": [
+    0.55,
+    0.58
+   ],
+   "radius": [
+    0.53,
+    0.53
+   ],
+   "tris": [
+    [
+     52,
+     14,
+     8
+    ],
+    [
+     36,
+     10,
+     6
+    ]
+   ],
+   "imp": null
+  },
+  {
+   "id": "savanna",
+   "name": "Plume grass",
+   "class": "ground",
+   "glb": "savanna.glb",
+   "variants": 2,
+   "height": [
+    1.2,
+    2.0
+   ],
+   "trunkR": 0,
+   "habitat": {
+    "forest": [
+     0,
+     0.35
+    ],
+    "grass": [
+     0.35,
+     1
+    ],
+    "moisture": [
+     0,
+     0.6
+    ],
+    "height": [
+     2,
+     700
+    ],
+    "slope": [
+     0,
+     0.8
+    ]
+   },
+   "density": 1.2,
+   "spacing": 0.9,
+   "harvest": "fiber",
+   "bark": null,
+   "barkLayer": null,
+   "leaf": "ground",
+   "leafLayer": 2,
+   "nominalHeight": [
+    1.59,
+    1.48
+   ],
+   "radius": [
+    1.04,
+    0.78
+   ],
+   "tris": [
+    [
+     40,
+     12,
+     6
+    ],
+    [
+     28,
+     8,
+     4
+    ]
+   ],
+   "imp": null
+  },
+  {
+   "id": "reed",
+   "name": "Giant reed",
+   "class": "aquatic",
+   "glb": "reed.glb",
+   "variants": 2,
+   "height": [
+    1.6,
+    2.7
+   ],
+   "trunkR": 0,
+   "habitat": {
+    "height": [
+     -2,
+     700
+    ]
+   },
+   "density": 1.2,
+   "spacing": 1.1,
+   "harvest": "fiber",
+   "bark": null,
+   "barkLayer": null,
+   "leaf": "ground",
+   "leafLayer": 2,
+   "nominalHeight": [
+    2.02,
+    1.88
+   ],
+   "radius": [
+    1.03,
+    1.08
+   ],
+   "tris": [
+    [
+     52,
+     14,
+     8
+    ],
+    [
+     32,
+     8,
+     4
+    ]
+   ],
+   "imp": null
+  },
+  {
+   "id": "horsetail",
+   "name": "Giant horsetail",
+   "class": "understory",
+   "glb": "horsetail.glb",
+   "variants": 2,
+   "height": [
+    3.6,
+    6.2
+   ],
+   "trunkR": 0.05,
+   "habitat": {
+    "forest": [
+     0,
+     1
+    ],
+    "moisture": [
+     0.6,
+     1
+    ],
+    "swamp": [
+     0.2,
+     1
+    ],
+    "height": [
+     0,
+     420
+    ],
+    "slope": [
+     0,
+     0.5
+    ]
+   },
+   "density": 1.6,
+   "spacing": 2.4,
+   "harvest": "fiber",
+   "bark": "greenstem",
+   "barkLayer": 10,
+   "leaf": "ferns",
+   "leafLayer": 1,
+   "nominalHeight": [
+    5.96,
+    4.46
+   ],
+   "radius": [
+    1.38,
+    1.11
+   ],
+   "tris": [
+    [
+     456,
+     270,
+     150
+    ],
+    [
+     234,
+     146,
+     86
+    ]
+   ],
+   "imp": {
+    "albedo": "horsetail_imp_albedo.webp",
+    "normal": "horsetail_imp_normal.webp",
+    "cols": 8,
+    "rows": 4,
+    "elev": [
+     3,
+     20,
+     43,
+     68
+    ],
+    "cell": 128,
+    "size": [
+     [
+      2.81,
+      6.6
+     ],
+     [
+      2.27,
+      4.99
+     ]
+    ],
+    "azimuth": "camera direction = (cos a cos e, sin e, sin a cos e), a = col/8*2pi"
+   }
+  },
+  {
+   "id": "log",
+   "name": "Mossy log",
+   "class": "log",
+   "glb": "log.glb",
+   "variants": 2,
+   "height": [
+    0.9,
+    1.3
+   ],
+   "trunkR": 0.5,
+   "habitat": {
+    "forest": [
+     0.2,
+     1
+    ],
+    "height": [
+     1,
+     900
+    ],
+    "slope": [
+     0,
+     0.8
+    ]
+   },
+   "density": 1.0,
+   "spacing": 12,
+   "harvest": "log",
+   "length": [
+    6.5,
+    9.5
+   ],
+   "bark": "rotten",
+   "barkLayer": 7,
+   "leaf": "ground",
+   "leafLayer": 2,
+   "nominalHeight": [
+    1.52,
+    1.35
+   ],
+   "radius": [
+    5.51,
+    3.91
+   ],
+   "tris": [
+    [
+     1474,
+     505,
+     90
+    ],
+    [
+     1446,
+     555,
+     90
+    ]
+   ],
+   "imp": null
+  },
+  {
+   "id": "liana",
+   "name": "Rope liana",
+   "class": "liana",
+   "glb": "liana.glb",
+   "variants": 2,
+   "height": [
+    11,
+    18
+   ],
+   "trunkR": 0.07,
+   "habitat": {
+    "forest": [
+     0.55,
+     1
+    ],
+    "moisture": [
+     0.4,
+     1
+    ],
+    "height": [
+     2,
+     460
+    ],
+    "slope": [
+     0,
+     1
+    ]
+   },
+   "density": 1.0,
+   "spacing": 7,
+   "harvest": "fiber",
+   "bark": "ridged",
+   "barkLayer": 5,
+   "leaf": "trees",
+   "leafLayer": 0,
+   "nominalHeight": [
+    16.47,
+    12.36
+   ],
+   "radius": [
+    2.6,
+    1.83
+   ],
+   "tris": [
+    [
+     1006,
+     438,
+     100
+    ],
+    [
+     678,
+     306,
+     94
+    ]
+   ],
+   "imp": null
+  },
+  {
+   "id": "flatcrown",
+   "name": "Umbrella tree",
+   "class": "tree",
+   "glb": "flatcrown.glb",
+   "variants": 2,
+   "height": [
+    8,
+    13
+   ],
+   "trunkR": 0.36,
+   "habitat": {
+    "forest": [
+     0,
+     0.34
+    ],
+    "moisture": [
+     0.05,
+     0.6
+    ],
+    "height": [
+     3,
+     420
+    ],
+    "slope": [
+     0,
+     0.7
+    ]
+   },
+   "density": 1.3,
+   "spacing": 16,
+   "harvest": "branch",
+   "bark": "ridged",
+   "barkLayer": 5,
+   "leaf": "trees",
+   "leafLayer": 0,
+   "nominalHeight": [
+    11.05,
+    10.38
+   ],
+   "radius": [
+    9.6,
+    7.5
+   ],
+   "tris": [
+    [
+     8630,
+     2810,
+     678
+    ],
+    [
+     8340,
+     2808,
+     678
+    ]
+   ],
+   "imp": {
+    "albedo": "flatcrown_imp_albedo.webp",
+    "normal": "flatcrown_imp_normal.webp",
+    "cols": 8,
+    "rows": 4,
+    "elev": [
+     3,
+     20,
+     43,
+     68
+    ],
+    "cell": 128,
+    "size": [
+     [
+      19.58,
+      20.93
+     ],
+     [
+      15.3,
+      17.34
+     ]
+    ],
+    "azimuth": "camera direction = (cos a cos e, sin e, sin a cos e), a = col/8*2pi"
+   }
+  },
+  {
+   "id": "snag",
+   "name": "Bleached snag",
+   "class": "tree",
+   "glb": "snag.glb",
+   "variants": 2,
+   "height": [
+    8,
+    16
+   ],
+   "trunkR": 0.5,
+   "habitat": {
+    "forest": [
+     0,
+     1
+    ],
+    "height": [
+     2,
+     950
+    ],
+    "slope": [
+     0,
+     1.1
+    ]
+   },
+   "density": 0.22,
+   "spacing": 14,
+   "harvest": "branch",
+   "bark": "deadwood",
+   "barkLayer": 9,
+   "leaf": "trees",
+   "leafLayer": 0,
+   "nominalHeight": [
+    16.65,
+    11.07
+   ],
+   "radius": [
+    4.07,
+    4.13
+   ],
+   "tris": [
+    [
+     1621,
+     630,
+     140
+    ],
+    [
+     1224,
+     476,
+     118
+    ]
+   ],
+   "imp": {
+    "albedo": "snag_imp_albedo.webp",
+    "normal": "snag_imp_normal.webp",
+    "cols": 8,
+    "rows": 4,
+    "elev": [
+     3,
+     20,
+     43,
+     68
+    ],
+    "cell": 128,
+    "size": [
+     [
+      8.3,
+      18.57
+     ],
+     [
+      8.43,
+      13.55
+     ]
+    ],
+    "azimuth": "camera direction = (cos a cos e, sin e, sin a cos e), a = col/8*2pi"
+   }
+  },
+  {
+   "id": "fig",
+   "name": "Strangler fig",
+   "class": "giant",
+   "glb": "fig.glb",
+   "variants": 2,
+   "height": [
+    24,
+    33
+   ],
+   "trunkR": 2.0,
+   "habitat": {
+    "forest": [
+     0.6,
+     1
+    ],
+    "moisture": [
+     0.5,
+     1
+    ],
+    "height": [
+     2,
+     320
+    ],
+    "slope": [
+     0,
+     0.5
+    ]
+   },
+   "density": 0.55,
+   "spacing": 19,
+   "harvest": "medicinal",
+   "bark": "fig",
+   "barkLayer": 1,
+   "leaf": "trees",
+   "leafLayer": 0,
+   "nominalHeight": [
+    29.14,
+    30.2
+   ],
+   "radius": [
+    24.01,
+    22.52
+   ],
+   "tris": [
+    [
+     16352,
+     5570,
+     1190
+    ],
+    [
+     16350,
+     5554,
+     1188
+    ]
+   ],
+   "imp": {
+    "albedo": "fig_imp_albedo.webp",
+    "normal": "fig_imp_normal.webp",
+    "cols": 8,
+    "rows": 4,
+    "elev": [
+     3,
+     20,
+     43,
+     68
+    ],
+    "cell": 128,
+    "size": [
+     [
+      48.98,
+      52.92
+     ],
+     [
+      45.95,
+      51.35
+     ]
+    ],
+    "azimuth": "camera direction = (cos a cos e, sin e, sin a cos e), a = col/8*2pi"
+   }
+  },
+  {
+   "id": "redwood",
+   "name": "Dawn redwood",
+   "class": "tree",
+   "glb": "redwood.glb",
+   "variants": 2,
+   "height": [
+    30,
+    44
+   ],
+   "trunkR": 0.8,
+   "habitat": {
+    "forest": [
+     0.3,
+     1
+    ],
+    "moisture": [
+     0.35,
+     1
+    ],
+    "height": [
+     120,
+     980
+    ],
+    "slope": [
+     0,
+     1.1
+    ]
+   },
+   "density": 1.1,
+   "spacing": 7,
+   "harvest": "branch",
+   "bark": "redwood",
+   "barkLayer": 4,
+   "leaf": "trees",
+   "leafLayer": 0,
+   "nominalHeight": [
+    41.46,
+    36.63
+   ],
+   "radius": [
+    8.39,
+    8.01
+   ],
+   "tris": [
+    [
+     8496,
+     2898,
+     686
+    ],
+    [
+     7740,
+     2900,
+     686
+    ]
+   ],
+   "imp": {
+    "albedo": "redwood_imp_albedo.webp",
+    "normal": "redwood_imp_normal.webp",
+    "cols": 8,
+    "rows": 4,
+    "elev": [
+     3,
+     20,
+     43,
+     68
+    ],
+    "cell": 128,
+    "size": [
+     [
+      17.12,
+      45.12
+     ],
+     [
+      16.35,
+      40.25
+     ]
+    ],
+    "azimuth": "camera direction = (cos a cos e, sin e, sin a cos e), a = col/8*2pi"
+   }
+  },
+  {
+   "id": "ginkgo",
+   "name": "Fan-leaf ginkgo",
+   "class": "tree",
+   "glb": "ginkgo.glb",
+   "variants": 2,
+   "height": [
+    14,
+    22
+   ],
+   "trunkR": 0.36,
+   "habitat": {
+    "forest": [
+     0.12,
+     0.75
+    ],
+    "moisture": [
+     0.2,
+     0.75
+    ],
+    "height": [
+     20,
+     720
+    ],
+    "slope": [
+     0,
+     0.9
+    ]
+   },
+   "density": 0.65,
+   "spacing": 6,
+   "harvest": "medicinal",
+   "bark": "ridged",
+   "barkLayer": 5,
+   "leaf": "trees",
+   "leafLayer": 0,
+   "nominalHeight": [
+    22.04,
+    22.61
+   ],
+   "radius": [
+    5.99,
+    7.06
+   ],
+   "tris": [
+    [
+     8240,
+     2846,
+     680
+    ],
+    [
+     8262,
+     2850,
+     678
+    ]
+   ],
+   "imp": {
+    "albedo": "ginkgo_imp_albedo.webp",
+    "normal": "ginkgo_imp_normal.webp",
+    "cols": 8,
+    "rows": 4,
+    "elev": [
+     3,
+     20,
+     43,
+     68
+    ],
+    "cell": 128,
+    "size": [
+     [
+      12.23,
+      24.98
+     ],
+     [
+      14.41,
+      26.21
+     ]
+    ],
+    "azimuth": "camera direction = (cos a cos e, sin e, sin a cos e), a = col/8*2pi"
+   }
+  },
+  {
+   "id": "cycad",
+   "name": "Cycad",
+   "class": "shrub",
+   "glb": "cycad.glb",
+   "variants": 2,
+   "height": [
+    1.6,
+    2.8
+   ],
+   "trunkR": 0.24,
+   "habitat": {
+    "forest": [
+     0.02,
+     0.75
+    ],
+    "moisture": [
+     0.08,
+     0.7
+    ],
+    "height": [
+     2,
+     520
+    ],
+    "slope": [
+     0,
+     1
+    ]
+   },
+   "density": 0.7,
+   "spacing": 2.4,
+   "harvest": "medicinal",
+   "bark": "palm",
+   "barkLayer": 6,
+   "leaf": "ferns",
+   "leafLayer": 1,
+   "nominalHeight": [
+    2.7,
+    1.82
+   ],
+   "radius": [
+    1.87,
+    1.96
+   ],
+   "tris": [
+    [
+     729,
+     199,
+     48
+    ],
+    [
+     729,
+     199,
+     48
+    ]
+   ],
+   "imp": null
+  },
+  {
+   "id": "palm",
+   "name": "Feather palm",
+   "class": "understory",
+   "glb": "palm.glb",
+   "variants": 2,
+   "height": [
+    6,
+    11
+   ],
+   "trunkR": 0.16,
+   "habitat": {
+    "forest": [
+     0.1,
+     0.9
+    ],
+    "moisture": [
+     0.3,
+     1
+    ],
+    "height": [
+     1,
+     260
+    ],
+    "slope": [
+     0,
+     0.7
+    ]
+   },
+   "density": 0.8,
+   "spacing": 3.5,
+   "harvest": "fiber",
+   "bark": "palm",
+   "barkLayer": 6,
+   "leaf": "ferns",
+   "leafLayer": 1,
+   "nominalHeight": [
+    10.88,
+    7.9
+   ],
+   "radius": [
+    3.78,
+    4.27
+   ],
+   "tris": [
+    [
+     976,
+     226,
+     72
+    ],
+    [
+     990,
+     216,
+     72
+    ]
+   ],
+   "imp": {
+    "albedo": "palm_imp_albedo.webp",
+    "normal": "palm_imp_normal.webp",
+    "cols": 8,
+    "rows": 4,
+    "elev": [
+     3,
+     20,
+     43,
+     68
+    ],
+    "cell": 128,
+    "size": [
+     [
+      7.71,
+      12.96
+     ],
+     [
+      8.71,
+      11.36
+     ]
+    ],
+    "azimuth": "camera direction = (cos a cos e, sin e, sin a cos e), a = col/8*2pi"
+   }
+  },
+  {
+   "id": "fanpalm",
+   "name": "Fan palm",
+   "class": "shrub",
+   "glb": "fanpalm.glb",
+   "variants": 2,
+   "height": [
+    1.9,
+    3.4
+   ],
+   "trunkR": 0.1,
+   "habitat": {
+    "forest": [
+     0.25,
+     1
+    ],
+    "moisture": [
+     0.35,
+     1
+    ],
+    "height": [
+     1,
+     340
+    ],
+    "slope": [
+     0,
+     0.9
+    ]
+   },
+   "density": 0.55,
+   "spacing": 2.2,
+   "harvest": "fiber",
+   "bark": "palm",
+   "barkLayer": 6,
+   "leaf": "ferns",
+   "leafLayer": 1,
+   "nominalHeight": [
+    3.4,
+    2.3
+   ],
+   "radius": [
+    1.93,
+    1.93
+   ],
+   "tris": [
+    [
+     801,
+     234,
+     40
+    ],
+    [
+     801,
+     234,
+     40
+    ]
+   ],
+   "imp": null
+  },
+  {
+   "id": "shrub",
+   "name": "Boxleaf shrub",
+   "class": "shrub",
+   "glb": "shrub.glb",
+   "variants": 2,
+   "height": [
+    1.2,
+    2.0
+   ],
+   "trunkR": 0,
+   "habitat": {
+    "forest": [
+     0.05,
+     1
+    ],
+    "moisture": [
+     0.1,
+     0.9
+    ],
+    "height": [
+     2,
+     880
+    ],
+    "slope": [
+     0,
+     1.2
+    ]
+   },
+   "density": 1.0,
+   "spacing": 1.5,
+   "harvest": "branch",
+   "bark": "ridged",
+   "barkLayer": 5,
+   "leaf": "ground",
+   "leafLayer": 2,
+   "nominalHeight": [
+    1.84,
+    1.45
+   ],
+   "radius": [
+    1.31,
+    1.2
+   ],
+   "tris": [
+    [
+     630,
+     282,
+     60
+    ],
+    [
+     542,
+     238,
+     60
+    ]
+   ],
+   "imp": null
+  },
+  {
+   "id": "elephantear",
+   "name": "Elephant ear",
+   "class": "shrub",
+   "glb": "elephantear.glb",
+   "variants": 2,
+   "height": [
+    1.2,
+    1.9
+   ],
+   "trunkR": 0,
+   "habitat": {
+    "forest": [
+     0.45,
+     1
+    ],
+    "moisture": [
+     0.55,
+     1
+    ],
+    "height": [
+     1,
+     380
+    ],
+    "slope": [
+     0,
+     0.8
+    ]
+   },
+   "density": 0.7,
+   "spacing": 1.6,
+   "harvest": "medicinal",
+   "bark": "greenstem",
+   "barkLayer": 10,
+   "leaf": "ferns",
+   "leafLayer": 1,
+   "nominalHeight": [
+    1.41,
+    1.36
+   ],
+   "radius": [
+    1.05,
+    0.99
+   ],
+   "tris": [
+    [
+     884,
+     300,
+     14
+    ],
+    [
+     608,
+     210,
+     10
+    ]
+   ],
+   "imp": null
+  },
+  {
+   "id": "bracken",
+   "name": "Bracken",
+   "class": "fern",
+   "glb": "bracken.glb",
+   "variants": 2,
+   "height": [
+    0.8,
+    1.5
+   ],
+   "trunkR": 0,
+   "habitat": {
+    "forest": [
+     0.08,
+     0.8
+    ],
+    "moisture": [
+     0.15,
+     0.85
+    ],
+    "height": [
+     2,
+     900
+    ],
+    "slope": [
+     0,
+     1.2
+    ]
+   },
+   "density": 0.9,
+   "spacing": 1.0,
+   "harvest": null,
+   "bark": "greenstem",
+   "barkLayer": 10,
+   "leaf": "ferns",
+   "leafLayer": 1,
+   "nominalHeight": [
+    1.04,
+    1.09
+   ],
+   "radius": [
+    1.26,
+    1.38
+   ],
+   "tris": [
+    [
+     296,
+     68,
+     12
+    ],
+    [
+     222,
+     60,
+     8
+    ]
+   ],
+   "imp": null
+  },
+  {
+   "id": "clubmoss",
+   "name": "Clubmoss",
+   "class": "ground",
+   "glb": "clubmoss.glb",
+   "variants": 1,
+   "height": [
+    0.12,
+    0.24
+   ],
+   "trunkR": 0,
+   "habitat": {
+    "forest": [
+     0.35,
+     1
+    ],
+    "moisture": [
+     0.4,
+     1
+    ],
+    "height": [
+     1,
+     900
+    ],
+    "slope": [
+     0,
+     1.2
+    ]
+   },
+   "density": 1.0,
+   "spacing": 0.6,
+   "harvest": "medicinal",
+   "bark": null,
+   "barkLayer": null,
+   "leaf": "ground",
+   "leafLayer": 2,
+   "nominalHeight": [
+    0.14
+   ],
+   "radius": [
+    0.43
+   ],
+   "tris": [
+    [
+     30,
+     18,
+     12
+    ]
+   ],
+   "imp": null
+  },
+  {
+   "id": "seedling",
+   "name": "Forest seedlings",
+   "class": "ground",
+   "glb": "seedling.glb",
+   "variants": 1,
+   "height": [
+    0.18,
+    0.4
+   ],
+   "trunkR": 0,
+   "habitat": {
+    "forest": [
+     0.3,
+     1
+    ],
+    "moisture": [
+     0.2,
+     1
+    ],
+    "height": [
+     1,
+     760
+    ],
+    "slope": [
+     0,
+     1.1
+    ]
+   },
+   "density": 0.9,
+   "spacing": 0.7,
+   "harvest": null,
+   "bark": null,
+   "barkLayer": null,
+   "leaf": "ground",
+   "leafLayer": 2,
+   "nominalHeight": [
+    0.22
+   ],
+   "radius": [
+    0.44
+   ],
+   "tris": [
+    [
+     28,
+     16,
+     12
+    ]
+   ],
+   "imp": null
+  },
+  {
+   "id": "flower",
+   "name": "Pale starflower",
+   "class": "ground",
+   "glb": "flower.glb",
+   "variants": 2,
+   "height": [
+    0.4,
+    0.7
+   ],
+   "trunkR": 0,
+   "habitat": {
+    "forest": [
+     0.05,
+     0.7
+    ],
+    "moisture": [
+     0.25,
+     0.95
+    ],
+    "height": [
+     2,
+     820
+    ],
+    "slope": [
+     0,
+     1
+    ]
+   },
+   "density": 0.45,
+   "spacing": 0.8,
+   "harvest": "medicinal",
+   "bark": null,
+   "barkLayer": null,
+   "leaf": "ground",
+   "leafLayer": 2,
+   "nominalHeight": [
+    0.5,
+    0.45
+   ],
+   "radius": [
+    0.36,
+    0.37
+   ],
+   "tris": [
+    [
+     18,
+     10,
+     6
+    ],
+    [
+     18,
+     10,
+     6
+    ]
+   ],
+   "imp": null
+  },
+  {
+   "id": "stump",
+   "name": "Rotten stump",
+   "class": "log",
+   "glb": "stump.glb",
+   "variants": 1,
+   "height": [
+    0.8,
+    1.5
+   ],
+   "trunkR": 0.6,
+   "habitat": {
+    "forest": [
+     0.25,
+     1
+    ],
+    "height": [
+     1,
+     900
+    ],
+    "slope": [
+     0,
+     0.8
+    ]
+   },
+   "density": 0.45,
+   "spacing": 14,
+   "harvest": "log",
+   "bark": "rotten",
+   "barkLayer": 7,
+   "leaf": "ground",
+   "leafLayer": 2,
+   "nominalHeight": [
+    1.57
+   ],
+   "radius": [
+    2.72
+   ],
+   "tris": [
+    [
+     1466,
+     398,
+     118
+    ]
+   ],
+   "imp": null
+  },
+  {
+   "id": "hollowlog",
+   "name": "Hollow log",
+   "class": "log",
+   "glb": "hollowlog.glb",
+   "variants": 1,
+   "height": [
+    1.3,
+    1.6
+   ],
+   "trunkR": 0.78,
+   "habitat": {
+    "forest": [
+     0.35,
+     1
+    ],
+    "moisture": [
+     0.3,
+     1
+    ],
+    "height": [
+     1,
+     700
+    ],
+    "slope": [
+     0,
+     0.5
+    ]
+   },
+   "density": 0.35,
+   "spacing": 20,
+   "harvest": "log",
+   "length": [
+    6,
+    6.5
+   ],
+   "bark": "rotten",
+   "barkLayer": 7,
+   "leaf": "ground",
+   "leafLayer": 2,
+   "nominalHeight": [
+    2.04
+   ],
+   "radius": [
+    3.72
+   ],
+   "tris": [
+    [
+     1307,
+     428,
+     96
+    ]
+   ],
+   "imp": null
+  },
+  {
+   "id": "debris",
+   "name": "Branch litter",
+   "class": "ground",
+   "glb": "debris.glb",
+   "variants": 2,
+   "height": [
+    0.1,
+    0.25
+   ],
+   "trunkR": 0,
+   "habitat": {
+    "forest": [
+     0.3,
+     1
+    ],
+    "height": [
+     1,
+     900
+    ],
+    "slope": [
+     0,
+     0.9
+    ]
+   },
+   "density": 0.7,
+   "spacing": 2.5,
+   "harvest": "branch",
+   "bark": "deadwood",
+   "barkLayer": 9,
+   "leaf": "ground",
+   "leafLayer": 2,
+   "nominalHeight": [
+    0.16,
+    0.14
+   ],
+   "radius": [
+    2.26,
+    1.74
+   ],
+   "tris": [
+    [
+     200,
+     74,
+     18
+    ],
+    [
+     206,
+     80,
+     18
+    ]
+   ],
+   "imp": null
+  },
+  {
+   "id": "mushrooms",
+   "name": "Tawny caps",
+   "class": "ground",
+   "glb": "mushrooms.glb",
+   "variants": 2,
+   "height": [
+    0.1,
+    0.2
+   ],
+   "trunkR": 0,
+   "habitat": {
+    "forest": [
+     0.5,
+     1
+    ],
+    "moisture": [
+     0.5,
+     1
+    ],
+    "height": [
+     1,
+     700
+    ],
+    "slope": [
+     0,
+     1
+    ]
+   },
+   "density": 0.3,
+   "spacing": 2.5,
+   "harvest": "medicinal",
+   "bark": null,
+   "barkLayer": null,
+   "leaf": "ground",
+   "leafLayer": 2,
+   "nominalHeight": [
+    0.14,
+    0.19
+   ],
+   "radius": [
+    0.28,
+    0.28
+   ],
+   "tris": [
+    [
+     180,
+     96,
+     42
+    ],
+    [
+     120,
+     64,
+     28
+    ]
+   ],
+   "imp": null
+  },
+  {
+   "id": "lilypad",
+   "name": "Lily pads",
+   "class": "aquatic",
+   "glb": "lilypad.glb",
+   "variants": 2,
+   "height": [
+    0.1,
+    0.3
+   ],
+   "trunkR": 0,
+   "habitat": {
+    "height": [
+     -2,
+     600
+    ]
+   },
+   "density": 0.8,
+   "spacing": 2.2,
+   "harvest": "fiber",
+   "bark": null,
+   "barkLayer": null,
+   "leaf": "ground",
+   "leafLayer": 2,
+   "nominalHeight": [
+    0.19,
+    0.19
+   ],
+   "radius": [
+    2.02,
+    1.6
+   ],
+   "tris": [
+    [
+     428,
+     110,
+     14
+    ],
+    [
+     264,
+     68,
+     8
+    ]
+   ],
+   "imp": null
+  },
+  {
+   "id": "pickerel",
+   "name": "Arrowleaf",
+   "class": "aquatic",
+   "glb": "pickerel.glb",
+   "variants": 1,
+   "height": [
+    0.5,
+    0.85
+   ],
+   "trunkR": 0,
+   "habitat": {
+    "height": [
+     -2,
+     600
+    ]
+   },
+   "density": 0.7,
+   "spacing": 1.2,
+   "harvest": "medicinal",
+   "bark": null,
+   "barkLayer": null,
+   "leaf": "ground",
+   "leafLayer": 2,
+   "nominalHeight": [
+    0.58
+   ],
+   "radius": [
+    0.75
+   ],
+   "tris": [
+    [
+     26,
+     14,
+     8
+    ]
+   ],
+   "imp": null
+  },
+  {
+   "id": "calamites",
+   "name": "Calamites",
+   "class": "understory",
+   "glb": "calamites.glb",
+   "variants": 2,
+   "height": [
+    7,
+    12
+   ],
+   "trunkR": 0.13,
+   "habitat": {
+    "forest": [
+     0.1,
+     1
+    ],
+    "moisture": [
+     0.6,
+     1
+    ],
+    "swamp": [
+     0.25,
+     1
+    ],
+    "height": [
+     0,
+     300
+    ],
+    "slope": [
+     0,
+     0.4
+    ]
+   },
+   "density": 1.3,
+   "spacing": 3.0,
+   "harvest": "branch",
+   "bark": "greenstem",
+   "barkLayer": 10,
+   "leaf": "ferns",
+   "leafLayer": 1,
+   "nominalHeight": [
+    10.35,
+    9.0
+   ],
+   "radius": [
+    2.35,
+    2.45
+   ],
+   "tris": [
+    [
+     1328,
+     632,
+     192
+    ],
+    [
+     816,
+     384,
+     184
+    ]
+   ],
+   "imp": {
+    "albedo": "calamites_imp_albedo.webp",
+    "normal": "calamites_imp_normal.webp",
+    "cols": 8,
+    "rows": 4,
+    "elev": [
+     3,
+     20,
+     43,
+     68
+    ],
+    "cell": 128,
+    "size": [
+     [
+      4.8,
+      11.43
+     ],
+     [
+      5.0,
+      10.2
+     ]
+    ],
+    "azimuth": "camera direction = (cos a cos e, sin e, sin a cos e), a = col/8*2pi"
+   }
+  },
+  {
+   "id": "bracketfungi",
+   "name": "Shelf fungus",
+   "class": "ground",
+   "glb": "bracketfungi.glb",
+   "variants": 1,
+   "height": [
+    0.5,
+    0.7
+   ],
+   "trunkR": 0,
+   "habitat": {
+    "forest": [
+     2,
+     3
+    ]
+   },
+   "density": 0,
+   "spacing": 9,
+   "harvest": "medicinal",
+   "attach": "trunk",
+   "bark": null,
+   "barkLayer": null,
+   "leaf": "ground",
+   "leafLayer": 2,
+   "nominalHeight": [
+    0.58
+   ],
+   "radius": [
+    0.49
+   ],
+   "tris": [
+    [
+     98,
+     56,
+     28
+    ]
+   ],
+   "imp": null
+  }
+ ],
+ "version": 1,
+ "docs": "docs/flora.md",
+ "textures": {
+  "size": {
+   "leaf": 2048,
+   "bark": 1024
+  },
+  "leaf": [
+   {
+    "name": "trees",
+    "albedo": "leaf_trees_albedo.webp",
+    "normal": "leaf_trees_normal.webp",
+    "orm": "leaf_trees_orm.webp"
+   },
+   {
+    "name": "ferns",
+    "albedo": "leaf_ferns_albedo.webp",
+    "normal": "leaf_ferns_normal.webp",
+    "orm": "leaf_ferns_orm.webp"
+   },
+   {
+    "name": "ground",
+    "albedo": "leaf_ground_albedo.webp",
+    "normal": "leaf_ground_normal.webp",
+    "orm": "leaf_ground_orm.webp"
+   }
+  ],
+  "bark": [
+   {
+    "name": "kapok",
+    "albedo": "bark_kapok_albedo.webp",
+    "normal": "bark_kapok_normal.webp",
+    "orm": "bark_kapok_orm.webp",
+    "metresPerRepeat": 2.2
+   },
+   {
+    "name": "fig",
+    "albedo": "bark_fig_albedo.webp",
+    "normal": "bark_fig_normal.webp",
+    "orm": "bark_fig_orm.webp",
+    "metresPerRepeat": 2.0
+   },
+   {
+    "name": "araucaria",
+    "albedo": "bark_araucaria_albedo.webp",
+    "normal": "bark_araucaria_normal.webp",
+    "orm": "bark_araucaria_orm.webp",
+    "metresPerRepeat": 1.4
+   },
+   {
+    "name": "treefern",
+    "albedo": "bark_treefern_albedo.webp",
+    "normal": "bark_treefern_normal.webp",
+    "orm": "bark_treefern_orm.webp",
+    "metresPerRepeat": 0.55
+   },
+   {
+    "name": "redwood",
+    "albedo": "bark_redwood_albedo.webp",
+    "normal": "bark_redwood_normal.webp",
+    "orm": "bark_redwood_orm.webp",
+    "metresPerRepeat": 1.6
+   },
+   {
+    "name": "ridged",
+    "albedo": "bark_ridged_albedo.webp",
+    "normal": "bark_ridged_normal.webp",
+    "orm": "bark_ridged_orm.webp",
+    "metresPerRepeat": 1.2
+   },
+   {
+    "name": "palm",
+    "albedo": "bark_palm_albedo.webp",
+    "normal": "bark_palm_normal.webp",
+    "orm": "bark_palm_orm.webp",
+    "metresPerRepeat": 0.9
+   },
+   {
+    "name": "rotten",
+    "albedo": "bark_rotten_albedo.webp",
+    "normal": "bark_rotten_normal.webp",
+    "orm": "bark_rotten_orm.webp",
+    "metresPerRepeat": 1.2
+   },
+   {
+    "name": "moss",
+    "albedo": "bark_moss_albedo.webp",
+    "normal": "bark_moss_normal.webp",
+    "orm": "bark_moss_orm.webp",
+    "metresPerRepeat": 1.0
+   },
+   {
+    "name": "deadwood",
+    "albedo": "bark_deadwood_albedo.webp",
+    "normal": "bark_deadwood_normal.webp",
+    "orm": "bark_deadwood_orm.webp",
+    "metresPerRepeat": 1.0
+   },
+   {
+    "name": "greenstem",
+    "albedo": "bark_greenstem_albedo.webp",
+    "normal": "bark_greenstem_normal.webp",
+    "orm": "bark_greenstem_orm.webp",
+    "metresPerRepeat": 0.3
+   }
+  ],
+  "moss": 8,
+  "conventions": "albedo sRGB (leaf a = coverage, rgb dilated); normal tangent xyz*.5+.5, green points to +v (image down): use normalScale (1,1) with derivative tangents and flipY=false; leaf orm = AO, roughness, translucency (1024); bark orm = AO, roughness, height. species.leafLayer / species.barkLayer index these arrays."
+ },
+ "attributes": {
+  "COLOR_0": "r wind flex, g branch phase, b baked AO, a 1 leaf 0 wood",
+  "NORMAL(leaf)": "crown-volume normals: do NOT flip them on back faces",
+  "TEXCOORD_1(bark only)": "x moss amount 0..1, y dead/bare wood 0..1 (optional)"
+ }
+}
