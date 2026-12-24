@@ -1,0 +1,19 @@
+// Persistent options. ctx.settings.<key> is readable by every system; the event 'settings'(key, value) fires on change.
+const KEY = 'pw.settings', still = matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+export const DEF = { fov: 52, sens: 1, invert: false, master: .85, music: .7, effects: .9, ambience: .9, subtitles: true, still: !!still, cb: false, text: 1, side: 'right', hud: 'needed', waits: true, over: {}, keys: {} };
+export const ACTIONS = [['forward', 'Walk forward'], ['back', 'Walk back'], ['left', 'Step left'], ['right', 'Step right'], ['sprint', 'Run'], ['jump', 'Jump, climb'], ['crouch', 'Crouch'], ['interact', 'Touch, gather'], ['alt', 'Other choice'], ['attack', 'Strike, throw'], ['aim', 'Aim'], ['sense', 'Hold still and sense'], ['torch', 'Torch'], ['drop', 'Let go of what you hold'], ['view', 'First or third person'], ['inventory', 'What you carry'], ['craft', 'Make things'], ['journal', 'The wall'], ['map', 'The hide map'], ['rename', 'Give another name'], ['photo', 'Photo mode'], ['help', 'Controls']];
+export const keyName = (c) => !c ? '–' : ({ Space: 'Space', ShiftLeft: 'Shift', ShiftRight: 'R Shift', ControlLeft: 'Ctrl', AltLeft: 'Alt', Escape: 'Esc', Mouse0: 'Click', Mouse1: 'Middle', Mouse2: 'R Click', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', CapsLock: 'Caps' })[c] || c.replace(/^Key|^Digit/, '');
+export class Settings {
+  constructor(ctx) { this.ctx = ctx; let s = {}; try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { } this.v = { ...structuredClone(DEF), ...s }; const m = ctx.input.map; m.rename ||= ['KeyN']; m.photo ||= ['KeyP']; m.help ||= ['F1', 'KeyH']; m.alt ||= ['KeyR']; this.keys0 = structuredClone(m); for (const k in this.v.keys) m[k] = this.v.keys[k]; const me = this; ctx.settings = new Proxy(this.v, { get: (t, k) => k === 'reducedMotion' ? t.still : k === 'cameraSide' ? t.side : t[k], set: (t, k, x) => (me.set(k, x), true) }); }
+  store() { try { localStorage.setItem(KEY, JSON.stringify(this.v)); } catch { } }
+  set(k, x) { this.v[k] = x; this.store(); this.apply(k); this.ctx.events.emit('settings', k, x); }
+  bind(a, code) { const m = this.ctx.input.map; for (const b in m) if (b !== a && ACTIONS.some((q) => q[0] === b) && m[b].includes(code)) { m[b] = m[b].filter((c) => c !== code); if (!m[b].length) m[b] = [m[a][0]]; this.v.keys[b] = m[b]; } m[a] = [code, ...m[a].slice(1).filter((c) => c !== code)]; this.v.keys[a] = m[a]; this.store(); }
+  resetKeys() { const m = this.ctx.input.map; for (const k in this.keys0) m[k] = [...this.keys0[k]]; this.v.keys = {}; this.store(); }
+  preset(n) { this.v.over = {}; this.store(); try { localStorage.setItem('pw.quality', n); } catch { } this.ctx.quality.set(n); }
+  over(k, x) { this.v.over[k] = x; if (k === 'render.scale') this.v.over['render.maxMP'] = 5; this.store(); const q = this.ctx.quality; if (k === 'render.scale') q.over['render.maxMP'] = 5; q.override(k, x); }
+  /** push values into the systems that use them; safe when a system is missing */
+  apply(only) {
+    const { ctx, v } = this, is = (k) => !only || only === k, cam = ctx.player?.cam; if (is('sens')) ctx.input.sens = v.sens; if (is('invert') && cam) cam.inv = v.invert; if (is('side') && cam) cam.sideS = v.side === 'left' ? -1 : 1; if (is('fov')) { if (cam) cam.baseFov = v.fov; else if (ctx.camera.fov !== v.fov) { ctx.camera.fov = v.fov; ctx.camera.updateProjectionMatrix(); } }
+    const A = ctx.audio; if (A) { if (is('master')) A.setMaster?.(v.master); for (const b of ['music', 'effects', 'ambience']) if (is(b)) A.setBus?.(b, v[b]); } if (is('still') && ctx.pipeline) { ctx.pipeline._shake ||= ctx.pipeline.shake; if (ctx.pipeline._shake) ctx.pipeline.shake = v.still ? () => { } : ctx.pipeline._shake; } if (!only) { const o = v.over; if (Object.keys(o).length && !ctx.params.has('q')) { Object.assign(ctx.quality.over, o); ctx.events.emit('quality', ctx.quality); } }
+  }
+}
