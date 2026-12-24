@@ -1,0 +1,15 @@
+// Mostly silence. Drums are sequenced live from single strokes so tempo and density follow the threat; flute, drone and horn phrases are rare and never overlap themselves.
+import { clamp } from '../core/util.js';
+const R = (a, b) => a + (b - a) * Math.random();
+export class Music {
+  constructor(ctx, en) { this.ctx = ctx; this.en = en; this.level = 0; this.calm = R(50, 90); this.beat = 0; this.n = 0; this.king = 0; this.hornT = 0; this.busy = 0; this.dread = null; const E = ctx.events, later = (s, f) => { this.q.push([s, f]); }; this.q = [];
+    E.on('day:phase', (p) => { if (p === 'dawn') later(4, () => this.air(.9)); if (p === 'night') later(6, () => this.p('drone', 'breath', .55)); if (p === 'dusk') later(5, () => this.p('drone', 'calm', .5)); }); E.on('discover', (k) => { if (k !== 'plants') later(3.5, () => this.air(.8)); }); E.on('named', () => later(4.5, () => this.p('flute', 'flute', .7))); E.on('player:death', () => { this.level = 0; later(1, () => this.p('drone', 'horn', .8, .86)); }); E.on('game:start', () => later(5, () => this.air(.8))); E.on('rednight', (on) => on && later(2, () => this.p('drone', 'dread', .8))); E.on('omen', () => later(1, () => this.p('drums', 'low', .8, .85))); }
+  p(b, k, g, rate = 1, o = {}) { return this.en.play('m_' + b, k, { bus: 'music', gain: g, rate, wet: .7, prio: 4, ...o }); }
+  air(g) { if (this.busy > 0 || this.level > .3) return; this.busy = 24; this.p('drone', Math.random() < .5 ? 'calm' : 'breath', g * .55); this.p('flute', 'flute', g * .7, 1, { delay: R(3, 5) }); if (Math.random() < .6) for (let i = 0, t = R(9, 11); i < 3; i++, t += R(.7, 2.4)) this.p('drums', 'stone', g * .45, 1, { delay: t, pan: R(-.5, .5) }); }
+  update(dt, king) {
+    const D = clamp(this.ctx.ecosystem?.danger || 0), en = this.en; this.busy -= dt; for (let i = this.q.length - 1; i >= 0; i--) if ((this.q[i][0] -= dt) <= 0) { const f = this.q[i][1]; this.q.splice(i, 1); f(); }
+    const want = D > .5 || king ? Math.max(D, king ? .75 : 0) : 0; this.level += (want - this.level) * (1 - Math.exp(-dt * (want > this.level ? .5 : .16))); const L = this.level;
+    if (L > .3) { if (!this.dread || this.dread.dead) this.dread = this.p('drone', 'dread', .7, king ? .84 : 1, { fade: 3 }); this.beat -= dt; if (this.beat <= 0) { const k = this.n++ % 8, sp = 60 / (54 + 58 * L) / 2; this.beat = sp * R(.985, 1.015); if (k === 0 || (k === 5 && L > .55) || (k === 3 && L > .8)) this.p('drums', 'low', .35 + .55 * L, king ? .86 : 1); else if (L > .5 && (k === 2 || k === 6 || (k === 7 && L > .7))) this.p('drums', 'tap', (.2 + .4 * L) * R(.6, 1), 1, { pan: R(-.4, .4) }); else if (Math.random() < .3) this.p('drums', 'brush', .3, 1, { pan: R(-.6, .6) }); } this.hornT -= dt; if (king && this.hornT <= 0) { this.hornT = R(17, 30); this.p('drone', 'horn', .85, .92); } this.calm = R(120, 220); }
+    else { if (this.dread) { this.dread.stop(5); this.dread = null; this.n = 0; } if (D < .2 && (this.calm -= dt) <= 0) { this.calm = R(170, 330); this.air(R(.55, .85)); } }
+  }
+}
