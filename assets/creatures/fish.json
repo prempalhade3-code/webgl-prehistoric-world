@@ -1,0 +1,113 @@
+{
+ "length": 0.7,
+ "hipHeight": 0.1,
+ "shoulderHeight": 0.1,
+ "mass": 4,
+ "biped": false,
+ "fish": true,
+ "swimmer": true,
+ "swimSpeed": 3.4,
+ "walkSpeed": 0.5,
+ "trotSpeed": 1.2,
+ "runSpeed": 3.4,
+ "turnRate": 4,
+ "bodyRadius": 0.1,
+ "id": "fish",
+ "hit": [
+  {
+   "bone": "head",
+   "r": 0.038,
+   "part": "head"
+  },
+  {
+   "bone": "jaw",
+   "r": 0.027,
+   "part": "head"
+  },
+  {
+   "bone": "neck1",
+   "r": 0.055,
+   "part": "body"
+  },
+  {
+   "bone": "neck2",
+   "r": 0.05,
+   "part": "body"
+  },
+  {
+   "bone": "pelvis",
+   "r": 0.051,
+   "part": "body"
+  },
+  {
+   "bone": "spine1",
+   "r": 0.056,
+   "part": "body"
+  },
+  {
+   "bone": "spine2",
+   "r": 0.057,
+   "part": "body"
+  },
+  {
+   "bone": "tail1",
+   "r": 0.051,
+   "part": "tail"
+  },
+  {
+   "bone": "tail3",
+   "r": 0.027,
+   "part": "tail"
+  }
+ ],
+ "legs": [],
+ "eyeHeight": 0.012,
+ "mouth": [
+  0.0,
+  -0.011,
+  0.316
+ ],
+ "lid": {
+  "axis_L": [
+   0.2645,
+   0.0,
+   -0.9644
+  ],
+  "axis_R": [
+   0.2645,
+   -0.0,
+   0.9644
+  ],
+  "close": 1.0,
+  "note": "rotate lid_* about axis by +close rad (model axes) to shut the eye"
+ },
+ "eyeDir_L": [
+  0.9604,
+  0.0909,
+  0.2634
+ ],
+ "jawOpenMax": 12,
+ "axes": "bone +Y to child, +X = animal left; +rotX: jaw opens, neck/head down, tail up, limb segments swing back",
+ "order": [
+  "root",
+  "pelvis",
+  "spine1",
+  "spine2",
+  "neck1",
+  "neck2",
+  "head",
+  "jaw",
+  "tongue1",
+  "tongue2",
+  "eye_L",
+  "lid_L",
+  "breath",
+  "throat",
+  "tail1",
+  "tail2",
+  "tail3",
+  "tail4",
+  "eye_R",
+  "lid_R"
+ ]
+}
