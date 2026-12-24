@@ -1,7 +1,7 @@
 .cache/
-shots/
-video/
-site/
+/shots/
+/video/
+/site/
 __pycache__/
 *.nbc
 *.nbi
