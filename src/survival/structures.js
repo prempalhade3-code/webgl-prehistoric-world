@@ -1,0 +1,107 @@
+// Building: ghost placement, structures with colliders, what each one does, the raft, and shelter queries.
+// structures[] entries: {uid, id, name, pos:Vector3, yaw, mesh, built 0..1, data:{...}, fire?}
+import * as THREE from 'three';
+import { clamp, damp, smooth, hash2 } from '../core/util.js';
+/** r footprint, sl max slope, sh shelter 0..1 within sr, cols local colliders [type,x,y,z,...], tilt how much it follows the ground */
+export const DEFS = {
+  campfire: { name: 'Campfire', r: .75, sl: .4, tilt: 1, cols: [] , text: 'Everything out there takes one step back.' },
+  signal_fire: { name: 'Signal fire', r: 1.5, sl: .35, tilt: .5, cols: [['cyl', 0, 0, 0, .95, 1.5]] },
+  lean_to: { name: 'Lean-to', r: 1.7, sl: .32, tilt: .6, sh: .72, sr: 1.7, cols: [['box', 0, .55, -.95, 1.3, .55, .3]], bed: true },
+  hide_tent: { name: 'Hide tent', r: 2.3, sl: .28, tilt: .35, sh: .95, sr: 2, cols: [['box', -1.2, .7, 0, .25, .7, 1.7], ['box', 1.2, .7, 0, .25, .7, 1.7], ['box', 0, .8, -1.75, 1.2, .8, .2]], bed: true },
+  thorn_barricade: { name: 'Thorn barricade', r: 1.4, sl: .6, tilt: .9, cols: [['box', 0, .5, 0, 1.35, .6, .42]], thorn: true, close: true },
+  drying_rack: { name: 'Drying rack', r: 1.15, sl: .35, tilt: .5, cols: [['box', 0, .7, 0, .95, .7, .22]], slots: 6 },
+  tanning_frame: { name: 'Tanning frame', r: 1.1, sl: .35, tilt: .4, cols: [['box', 0, .8, 0, .85, .8, .16]] },
+  snare: { name: 'Snare', r: .5, sl: .5, tilt: 1, cols: [] },
+  raft: { name: 'Raft', r: 1.7, sl: 9, water: true, tilt: 0, cols: [] },
+};
+const DRY = { meat_raw: ['meat_dried', 210], fish_raw: ['meat_dried', 170], fiber: ['tinder', 60] };
+const _v = new THREE.Vector3(), _d = new THREE.Vector3(), _n = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(); let UIDS = 1;
+export class Structures {
+  constructor(s) { this.s = s; this.list = []; this.placing = null; this.raft = null; this._near = []; }
+  /** the contract's structures[]: iterable, with length/filter/find */
+  [Symbol.iterator]() { return this.list[Symbol.iterator](); } get length() { return this.list.length; } filter(f) { return this.list.filter(f); } find(f) { return this.list.find(f); } map(f) { return this.list.map(f); } some(f) { return this.list.some(f); } forEach(f) { this.list.forEach(f); }
+  init(ctx) {
+    this.ctx = ctx; this.ghostMat = ctx.shaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uOk: { value: 1 } }, vertexShader: `varying vec3 vN,vP,vW; void main(){ vN=normalize(mat3(modelMatrix)*normal); vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vP=position; gl_Position=projectionMatrix*viewMatrix*w; }`, fragmentShader: `#include <pw_common>\nuniform float uOk; varying vec3 vN,vP,vW; void main(){ vec3 v=normalize(cameraPosition-vW); float f=pow(1.-abs(dot(normalize(vN),v)),1.6); float g=pwNoise3(vP*34.)*.6+pwNoise3(vP*9.)*.6; float a=(.16+.75*f)*smoothstep(.25,.75,g+f*.5); vec3 L=pwSky(vec3(0.,1.,0.),6.)*2.6+uSunColor*.10+.012; vec3 c=mix(vec3(.75,.10,.04),vec3(.95,.74,.46),uOk); gl_FragColor=vec4(c*L,a); }` });
+  }
+  // ------------------------------------------------------------------ placement
+  begin(id) { const g = this.s.crafted.geometry('s_' + id); this.cancel(); const d = DEFS[id], m = new THREE.Mesh(g, this.ghostMat); m.layers.set(2); m.frustumCulled = false; m.renderOrder = 9; this.ctx.scene.add(m); this.placing = { id, name: d.name, yaw: 0, valid: false, reason: '', mesh: m, pos: m.position, quat: m.quaternion, t: 0 }; this.s.emit('place:start', id); return true; }
+  cancel() { if (!this.placing) return; this.ctx.scene.remove(this.placing.mesh); this.placing = null; this.s.emit('place:end'); }
+  check(id, p) {
+    const w = this.ctx.world, d = DEFS[id], dep = w.waterLevelAt(p.x, p.z) - p.y, r = d.r; if (d.water) { if (dep < .55) return 'Needs deeper water'; } else if (dep > -.05) return 'Too wet here';
+    if (!d.water) { let lo = 1e9, hi = -1e9; for (let i = 0; i < 6; i++) { const a = i * 1.047, y = this.ground(p.x + Math.cos(a) * r, p.z + Math.sin(a) * r, p.y); lo = Math.min(lo, y); hi = Math.max(hi, y); } if ((hi - lo) / (2 * r) > d.sl) return 'Too steep'; }
+    for (const o of this.list) { const q = DEFS[o.id], m = d.close && q.close ? .55 : .85; if (Math.hypot(o.pos.x - p.x, o.pos.z - p.z) < (q.r + r) * m && !(o.id === 'raft')) { if (id === 'campfire' && q.sh) continue; return 'Too close to the ' + q.name.toLowerCase(); } }
+    for (const c of this.ctx.physics.near(p.x, p.z, r + 1, this._near)) { if (c.type === 'ground' || c.soft || c.tag === 'structure') continue; const cr = c.type === 'box' ? Math.min(c.hx, c.hz) : c.r, k = Math.hypot(c.x - p.x, c.z - p.z); if (k < cr + r * .72) return c.tag === 'tree' ? 'A tree is in the way' : 'Something is in the way'; }
+    const sh = this.s.ctx.landmarks?.insideAt?.(p); if (sh && d.sh) return 'You already have a roof here'; return '';
+  }
+  ground(x, z, y) { return this.ctx.physics.groundAt(x, z, y + 1.5).y; }
+  /** orientation for a base point: yaw plus partial alignment to the ground */
+  orient(q, p, yaw, tilt) { this.ctx.world.normalAt(p.x, p.z, _n, .8); _n.lerp(UP, 1 - tilt).normalize(); q.setFromUnitVectors(UP, _n); return q.multiply(_q2.setFromAxisAngle(UP, yaw)); }
+  updateGhost(dt) {
+    const P = this.placing, { ctx, s } = this; if (!P) return; const I = ctx.input, d = DEFS[P.id], cam = ctx.camera, pl = s.P.pos; P.t += dt; if (I.wheel) P.yaw += I.wheel * .2618; cam.getWorldDirection(_d); const reach = d.water ? 6 : 3.4 + d.r; let hx, hz; const t = ctx.world.raycastTerrain(cam.position, _d, 14); if (t < 14) { hx = cam.position.x + _d.x * t; hz = cam.position.z + _d.z * t; } else { hx = pl.x + _d.x * 9; hz = pl.z + _d.z * 9; }
+    let dx = hx - pl.x, dz = hz - pl.z, l = Math.hypot(dx, dz) || 1; const k = clamp(l, d.r + .7, reach) / l; _v.set(pl.x + dx * k, 0, pl.z + dz * k); _v.y = d.water ? ctx.world.waterLevelAt(_v.x, _v.z) : this.ground(_v.x, _v.z, pl.y); if (d.water && !(_v.y > -1e8)) _v.y = this.ground(_v.x, _v.z, pl.y); const a = 1 - Math.exp(-18 * dt); if (P.t < .05) P.pos.copy(_v); else P.pos.lerp(_v, a);
+    const face = Math.atan2(-_d.x, -_d.z) + P.yaw; this.orient(_q, P.pos, face, d.tilt); P.t < .05 ? P.quat.copy(_q) : P.quat.slerp(_q, a); P.face = face; if ((this._c = (this._c || 0) + 1) % 4 === 1) { const g = d.water ? _v.set(P.pos.x, ctx.world.heightAt(P.pos.x, P.pos.z), P.pos.z) : P.pos; P.reason = this.check(P.id, g); P.valid = !P.reason; if (P.valid && !s.canCraft(P.id)) { P.valid = false; P.reason = 'You no longer have what it takes'; } } this.ghostMat.uniforms.uOk.value = damp(this.ghostMat.uniforms.uOk.value, P.valid ? 1 : 0, 12, dt);
+    if (I.pressed('attack') || I.pressed('interact')) this.confirm(); else if (I.pressed('aim') || I.pressed('pause', true) || I.pressed('drop')) this.cancel();
+  }
+  confirm() { const P = this.placing, s = this.s; if (!P) return false; if (!P.valid) { s.toast(P.reason, 'warn'); s.sfx('deny'); return false; } const r = s.recipes[P.id]; if (!s.consume(r)) return false; const st = this.place(P.id, P.pos, P.face, { time: r.time }); this.cancel(); s.act('place'); s.sfx('build', { pos: st.pos }); s.practise(r.skill, 4); s.emit('craft:done', r.id); return st; }
+  // ------------------------------------------------------------------ building
+  place(id, pos, yaw, o = {}) {
+    const { s, ctx } = this, d = DEFS[id], fire = id === 'campfire' || id === 'signal_fire', mesh = s.crafted.mesh('s_' + id, { glow: fire }); const st = { uid: UIDS++, id, name: d.name, pos: pos.clone(), yaw, mesh, built: o.time ? 0 : 1, time: o.time || 1, data: o.data || {}, cols: [], day: s.day() };
+    mesh.position.copy(pos); this.orient(mesh.quaternion, pos, yaw, d.tilt); ctx.scene.add(mesh); const c = Math.cos(yaw), q = Math.sin(yaw); for (const [type, x, y, z, a, b, e] of d.cols) { const wx = pos.x + x * c + z * q, wz = pos.z - x * q + z * c; st.cols.push(ctx.physics.add(type === 'cyl' ? { type, x: wx, y: pos.y + y - .2, z: wz, r: a, h: b + .2, tag: 'structure', ref: st } : { type, x: wx, y: pos.y + y, z: wz, hx: a, hy: b, hz: e, yaw, tag: 'structure', ref: st, noTop: true })); }
+    if (fire) { const f = st.fire = s.fire.add(id === 'campfire' ? 'campfire' : 'signal', _v.set(0, id === 'campfire' ? .06 : .5, 0).applyQuaternion(mesh.quaternion).add(pos), { structure: st, mat: mesh.material }); f.fuel = o.data?.fuel ?? (id === 'campfire' ? 150 : 1500); }
+    if (id === 'raft') { this.raft = st; st.vel = new THREE.Vector3(); st.spin = 0; } if (id === 'drying_rack') st.data.items ||= []; this.list.push(st); if (st.built >= 1) this.finish(st, true); else mesh.geometry = mesh.geometry.clone(); return st;
+  }
+  finish(st, quiet) { st.built = 1; st.mesh.geometry.setDrawRange(0, Infinity); this.refresh(st); for (const f of this.s.fire.list) f.cover = undefined; if (!quiet) { this.s.emit('structure:built', st.id, st); this.s.toast(DEFS[st.id].name + ' built', 'good'); } }
+  remove(st) { const i = this.list.indexOf(st); if (i < 0) return; this.list.splice(i, 1); this.ctx.scene.remove(st.mesh); for (const c of st.cols) this.ctx.physics.remove(c); if (st.fire) this.s.fire.remove(st.fire); if (this.raft === st) this.raft = null; if (this.s.home === st.uid) this.s.home = null; }
+  dismantle(st) { const r = this.s.recipes[st.id]; for (const [k, n] of r.needs) { const id = k.split('|')[0], q = Math.floor(n * .6); if (q && id !== 'tinder') this.s.give(id, q); } this.remove(st); this.s.sfx('build', { pos: st.pos }); }
+  clear() { this.cancel(); while (this.list.length) this.remove(this.list[0]); }
+  /** small dynamic parts: meat on the rack, hide on the frame, food by the fire, the snare's catch */
+  refresh(st) {
+    for (const c of [...st.mesh.children]) st.mesh.remove(c); const add = (id, x, y, z, ry = 0, rx = 0, sc = 1) => { const m = this.s.crafted.mesh(id); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); m.scale.setScalar(sc); st.mesh.add(m); return m; };
+    if (st.id === 'drying_rack') st.data.items.forEach((e, i) => add(e.done ? 'meat_strip_dry' : 'meat_strip', -.72 + i * .29, 1.32, (i % 2 ? .05 : -.05), i * 1.3)); else if (st.id === 'tanning_frame' && st.data.hide) add('hide_stretched', 0, .98, 0); else if (st.id === 'snare' && st.data.caught) add('catch', 0, .05, .1);
+    else if (st.fire) st.fire.cook.forEach((c, i) => { const a = i * 1.35 + .6; add(c.id === 'gourd_raw' ? 'clay_pot' : c.done ? 'skewer_done' : 'skewer', Math.cos(a) * .4, .02, Math.sin(a) * .4, -a + Math.PI / 2, 0); });
+  }
+  // ------------------------------------------------------------------ queries
+  shelterAt(p) { let v = 0; for (const st of this.list) { const d = DEFS[st.id]; if (!d.sh || st.built < 1) continue; const k = Math.hypot(p.x - st.pos.x, p.z - st.pos.z); if (k < d.sr + .6) v = Math.max(v, d.sh * smooth(d.sr + .6, d.sr * .55, k)); } return v; }
+  nearest(id, p, r) { let b = null, bd = r; for (const st of this.list) { if (id && st.id !== id) continue; const d = st.pos.distanceTo(p); if (d < bd) { bd = d; b = st; } } return b; }
+  /** 0..1: how well thorn barricades and walls ring a point (used by sleep risk) */
+  guard(p) { let k = 0; for (const st of this.list) if (st.id === 'thorn_barricade' && st.pos.distanceTo(p) < 8) k++; return clamp(k / 4); }
+  // ------------------------------------------------------------------ interaction options for one structure
+  options(st) {
+    const s = this.s, I = s.inv, D = st.data, O = [], a = (text, time, run, o = {}) => O.push({ text, time, run, ...o }); if (st.built < 1) return O;
+    if (st.fire) { const f = st.fire; if (!f.lit) {
+        if (s.torchFire?.lit) a('Light with your torch', .8, () => s.fire.ignite(f), { act: 'ignite' }); else if (f.embers > 0) a('Blow on the embers', 2.6, () => { if (f.fuel < 5) return s.toast('It needs something to eat first', 'warn'); s.fire.ignite(f); s.practise('firecraft', 2); }, { act: 'ignite' });
+        else { const t = I.find('fire_drill'), wet = f.wet > .35 || (s.stats.wet > 80); a(t ? (I.count('tinder') || f.fresh !== false ? 'Work the fire drill' : 'You need dry tinder') : 'You need a fire drill', t ? (5.2 - .55 * s.skill('firecraft')) * (wet ? 1.7 : 1) : 0, () => this.drill(st, t), { act: 'ignite', no: !t || !(I.count('tinder') || f.fresh !== false), sfx: 'drill' }); } }
+      const raw = ['meat_raw', 'fish_raw', 'tuber', 'egg', 'gourd_raw'].filter((k) => I.count(k) && (k !== 'gourd_raw' || I.count('clay_pot'))); if (f.lit) for (const c of f.cook) if (c.done) a('Take the ' + s.items[c.out].name.toLowerCase(), .3, () => { f.cook.splice(f.cook.indexOf(c), 1); s.give(c.out, 1); if (c.id === 'gourd_raw' && c.burnt) s.give('gourd', 1); s.practise('firecraft', 2); this.refresh(st); }, { act: 'gather' });
+      if (f.lit && f.cook.length < 4) for (const k of raw) a((k === 'gourd_raw' ? 'Boil the ' : 'Roast the ') + s.nameOf(k).toLowerCase(), .5, () => { I.remove(k, 1); const out = { meat_raw: 'meat_cooked', fish_raw: 'fish_cooked', tuber: 'tuber_roast', egg: 'egg_roast', gourd_raw: 'gourd_clean' }[k]; f.cook.push({ id: k, out, t: 0, need: 22 - 2 * s.skill('firecraft') }); s.sfx('sizzle', { pos: f.pos }); this.refresh(st); }, { act: 'place' });
+      const fu = ['log', 'branch', 'stick', 'bark', 'charcoal', 'thorn', 'resin'].filter((k) => I.count(k)); if (f.fuel < f.k.max * .93) for (const k of fu) a('Feed the fire: ' + s.items[k].name.toLowerCase(), .45, () => { I.remove(k, 1); s.fire.feed(f, k); s.practise('firecraft', .5); }, { act: 'place', repeat: true }); if (f.lit && I.count('torch') && !s.torchFire?.lit) a('Light a torch', .7, () => s.lightTorch(true), { act: 'ignite' });
+      if (st.id === 'campfire') { a('Sit until you are rested', .6, () => s.rest(), { act: 'craft' }); if (!f.lit && f.embers <= 0 && f.heat < .05) { a('Rake out charcoal', 1, () => { s.give('charcoal', 2); this.remove(st); }, { act: 'gather' }); } } }
+    if (DEFS[st.id].bed) { a(s.isNight() ? 'Sleep' : s.stats.energy < 70 ? 'Sleep' : 'Rest here', .7, () => s.sleep(st)); a('Call this home', .6, () => { s.home = st.uid; s.toast('You will wake here', 'good'); s.save(); }, { no: s.home === st.uid, hide: s.home === st.uid }); }
+    if (st.id === 'drying_rack') { const done = D.items.filter((e) => e.done).length; if (done) a(`Take ${done} dried`, .6, () => { for (const e of D.items.filter((e) => e.done)) s.give(e.out, 1); D.items = D.items.filter((e) => !e.done); this.refresh(st); }, { act: 'gather' }); if (D.items.length < 6) for (const k in DRY) if (I.count(k) && k !== 'fiber') a('Hang ' + s.items[k].name.toLowerCase(), .5, () => { I.remove(k, 1); D.items.push({ id: k, out: DRY[k][0], need: DRY[k][1], t: 0 }); this.refresh(st); }, { act: 'place', repeat: true }); }
+    if (st.id === 'tanning_frame') { if (D.hide) { const ok = D.t >= 100; a(ok ? 'Take the cured hide' : `Curing (${Math.round(clamp(D.t / 100) * 100)}%)`, .8, () => { D.hide = 0; D.t = 0; s.give('leather', 1); s.practise('craft', 4); s.emit('craft:done', 'leather'); this.refresh(st); }, { no: !ok, act: 'gather' }); } else a(I.count('hide') ? 'Scrape and stretch a hide' : 'Bring a raw hide', I.count('hide') ? 3 : 0, () => { I.remove('hide', 1); D.hide = 1; D.t = 0; I.wear(I.tool('cut')?.e, 3); this.refresh(st); }, { no: !I.count('hide') || !I.tool('cut'), act: 'craft', sfx: 'scrape' }); }
+    if (st.id === 'snare') { if (D.caught) a('Take what the snare caught', 1.6, () => { D.caught = 0; s.give('meat_raw', 2); s.give('hide', 1); s.give('bone', 1); s.give('sinew', 1); s.practise('hunting', 8); s.count('kills'); s.emit('hunt:kill', 'runner', 'snare'); this.refresh(st); }, { act: 'butcher' }); else if (D.sprung) a('Reset the snare', 1.4, () => { D.sprung = 0; }, { act: 'place' }); }
+    if (st.id === 'raft') a('Climb on', .3, () => this.board(st)); if (!st.fire?.lit && st.id !== 'raft') a('Take it apart', 1.6, () => this.dismantle(st), { act: 'gather', last: true }); else if (st.id === 'raft') a('Take it apart', 2, () => this.dismantle(st), { act: 'gather', last: true }); return O;
+  }
+  drill(st, t) { const s = this.s, f = st.fire; if (f.fresh === false) s.inv.remove('tinder', 1); f.fresh = false; s.inv.wear(t); if (f.wet > .8) return s.toast('The tinder is too wet to take', 'bad'); s.fire.ignite(f); s.practise('firecraft', 10); }
+  // ------------------------------------------------------------------ raft
+  board(st) { if (this.riding) return; this.riding = st; this.s.P.setControl?.(false); this.s.toast('Steer with the movement keys. E to step off', 'info'); this.s.emit('raft:board'); }
+  leave() { const st = this.riding, { ctx, s } = this; if (!st) return; this.riding = null; s.P.setControl?.(true); for (let r = 1.6; r < 5; r += .5) for (let i = 0; i < 10; i++) { const x = st.pos.x + Math.cos(i * .628) * r, z = st.pos.z + Math.sin(i * .628) * r; if (ctx.world.depthAt(x, z) < .6) { s.P.teleport?.(x, z); return; } } s.P.teleport?.(st.pos.x + 1.6, st.pos.z); }
+  updateRaft(dt) {
+    const st = this.raft, { ctx, s } = this; if (!st || dt <= 0) return; const w = ctx.world, p = st.pos, v = st.vel, ride = this.riding === st, fl = w.flowAt(p.x, p.z, this._fl ||= { x: 0, z: 0 }); let ax = 0, az = 0; if (ride) { const [x, y] = ctx.input.axis(); ctx.camera.getWorldDirection(_d); const l = Math.hypot(_d.x, _d.z) || 1, fx = _d.x / l, fz = _d.z / l; ax = (fx * y - fz * x) * 1.5; az = (fz * y + fx * x) * 1.5; if (Math.hypot(ax, az) > .1) { const t = Math.atan2(ax, az); let dy = (t - st.yaw + Math.PI) % 6.2832; if (dy < 0) dy += 6.2832; dy -= Math.PI; st.yaw += dy * Math.min(1, dt * .6); s.stats.stamina = Math.max(0, s.stats.stamina - 1.1 * dt); if (Math.random() < dt * .8) ctx.water?.ripple?.(p.x - ax, p.z - az, 1.2, .5); } if (ctx.input.pressed('interact') || ctx.input.pressed('jump')) { this.leave(); return; } if (s.dead) { this.leave(); return; } }
+    const anch = ride ? 1 : .12; v.x += (ax + (fl.x * anch - v.x) * .55) * dt; v.z += (az + (fl.z * anch - v.z) * .55) * dt; const nx = p.x + v.x * dt, nz = p.z + v.z * dt; if (w.depthAt(nx, nz) > .35) { p.x = nx; p.z = nz; } else { v.x *= -.2; v.z *= -.2; }
+    const sy = (x, z) => { const y = ctx.water?.surfaceAt?.(x, z); return y > -1e8 ? y : w.waterLevelAt(x, z); }, y = sy(p.x, p.z), c = Math.cos(st.yaw), q = Math.sin(st.yaw), fy = sy(p.x + q * 1.4, p.z + c * 1.4), ry = sy(p.x + c, p.z - q); if (y > -1e8) p.y = damp(p.y, y - .02 - (ride ? .05 : 0), 5, dt); st.pitch = damp(st.pitch || 0, clamp((y - fy) / 1.4, -.25, .25), 4, dt); st.roll = damp(st.roll || 0, clamp((ry - y), -.25, .25), 4, dt); st.mesh.position.copy(p); st.mesh.rotation.set(st.pitch, st.yaw, st.roll, 'YXZ'); if (ride) { s.P.pos.set(p.x, p.y + .2, p.z); s.P.vel?.set?.(v.x, 0, v.z); s.stats.wet = Math.min(s.stats.wet, 100); }
+  }
+  /** slow processes; dt in real seconds, also called with big steps while asleep */
+  process(dt) {
+    const wx = this.ctx.sky?.weather || {}; for (const st of this.list) { const D = st.data;
+      if (st.id === 'drying_rack') { const k = (wx.rain || 0) > .2 && !this.s.shelterAt(st.pos, true) ? 0 : 1; let ch = false; for (const e of D.items) { if (e.done) continue; e.t += dt * k; if (e.t > e.need) { e.done = ch = true; this.s.practise('foraging', 1); } } if (ch) { this.refresh(st); this.s.toast('Something on the rack is dry', 'good'); } }
+      else if (st.id === 'tanning_frame' && D.hide) D.t = (D.t || 0) + dt;
+      else if (st.id === 'snare' && !D.caught && !D.sprung) { D.age = (D.age || 0) + dt; const near = this.ctx.creatures?.nearest?.(st.pos.x, st.pos.z, 1.3, (c) => c.alive && c.id === 'runner'); if (near) this.catch(st, near); else { const m = this.ctx.world.maskAt(st.pos.x, st.pos.z, this._m ||= {}), k = .00045 * (.4 + m.forest + m.grass * .7) * (this.s.knows('runner', 3) ? 1.8 : 1) * (1 + .12 * this.s.skill('hunting')); if (this.s.P.pos.distanceTo(st.pos) > 14 && Math.random() < 1 - Math.exp(-k * dt)) this.catch(st, null); } } }
+  }
+  catch(st, c) { if (Math.random() < .82) { st.data.caught = 1; if (c) { this.ctx.ecosystem?.damage?.(c, 999, { source: 'player', kind: 'snare', point: st.pos }); this.ctx.creatures?.despawn?.(c); } } else st.data.sprung = 1; this.refresh(st); if (this.s.P.pos.distanceTo(st.pos) < 90) { this.s.toast(st.data.caught ? 'Something is thrashing in your snare' : 'A snare snapped shut on nothing', 'info'); this.s.sfx('snare', { pos: st.pos }); } }
+  update(dt) {
+    this.updateGhost(dt); this.updateRaft(dt); for (const st of this.list) if (st.built < 1) { st.built = Math.min(1, st.built + dt / st.time); const g = st.mesh.geometry, n = g.index.count; g.setDrawRange(0, Math.floor(n * smooth(0, 1, st.built) / 3) * 3); if (st.built >= 1) this.finish(st); }
+    this._t = (this._t || 0) + dt; if (this._t > 1) { this.process(this._t); this._t = 0; }
+  }
+  save() { return this.list.filter((s) => s.built >= 1 || s.fire).map((s) => ({ id: s.id, p: s.pos.toArray().map((v) => +v.toFixed(2)), yaw: +s.yaw.toFixed(3), data: { ...s.data, ...(s.fire ? { fuel: Math.round(s.fire.fuel), lit: s.fire.lit, embers: Math.round(s.fire.embers), cook: s.fire.cook, fresh: s.fire.fresh } : {}) }, home: this.s.home === s.uid })); }
+  load(a) { this.clear(); for (const e of a || []) { if (!DEFS[e.id]) continue; const st = this.place(e.id, new THREE.Vector3(...e.p), e.yaw, { data: e.data }); if (st.fire) { const f = st.fire; f.cook = e.data.cook || []; f.embers = e.data.embers || 0; f.fresh = e.data.fresh; if (e.data.lit) { this.s.fire.ignite(f, true); f.heat = .7; } } if (e.home) this.s.home = st.uid; this.refresh(st); } }
+}
