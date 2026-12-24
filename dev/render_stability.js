@@ -1,0 +1,12 @@
+// Temporal quality metrics read from the canvas. flicker = mean abs luminance change between consecutive frames (0..255) for a still camera;
+// ghost: moves a dark box across the view and compares the area it left behind with a clean reference.
+const W = 640, H = 360;
+export default async function (g, { frames = 24, wind = null, still = true } = {}) {
+  const c = new OffscreenCanvas(W, H), x = c.getContext('2d', { willReadFrequently: true }), lum = () => { x.drawImage(g.canvas, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data, o = new Float32Array(W * H); for (let i = 0; i < o.length; i++) o[i] = d[i * 4] * .2126 + d[i * 4 + 1] * .7152 + d[i * 4 + 2] * .0722; return o; };
+  g.debug.frozen = true; await new Promise((r) => setTimeout(r, 200)); const step = (dt) => { g.step(performance.now(), dt); g.pipeline.final.u.uGrain.value = 0; }; for (let i = 0; i < 30; i++) step(still ? 1e-6 : .016);
+  let p = lum(), s = 0, m = 0; for (let f = 0; f < frames; f++) { step(still ? 1e-6 : .016); const q = lum(); for (let i = 0; i < q.length; i++) { const d = Math.abs(q[i] - p[i]); s += d; if (d > 12) m++; } p = q; } const flicker = +(s / frames / p.length).toFixed(3), sparkle = +(m / frames / p.length * 100).toFixed(3);
+  // ghosting
+  const T = g.THREE, cam = g.camera, dir = new T.Vector3(), rt = new T.Vector3(); cam.getWorldDirection(dir); rt.crossVectors(dir, cam.up).normalize(); const b = new T.Mesh(new T.BoxGeometry(.5, .9, .3), new T.MeshStandardMaterial({ color: 0x0a0605, roughness: 1 })); b.userData.motion = true; b.castShadow = false; b.visible = false; g.scene.add(b); g.pipeline.vel.t = 0; const ref = lum(); b.visible = true; let last = 0; const at = (k) => b.position.copy(cam.position).addScaledVector(dir, 4).addScaledVector(rt, -1.8 + k * .11);
+  for (let k = 0; k < 26; k++) { at(k); step(1e-6); last = k; } const now = lum(), v = b.position.clone().project(cam), bx = (v.x * .5 + .5) * W, by = (.5 - v.y * .5) * H; let gs = 0, gm = 0, n = 0; const pxw = .5 / 4 * cam.projectionMatrix.elements[5] * .5 * H; for (let yy = Math.floor(by - 30); yy < by + 30; yy++) for (let xx = Math.floor(bx - pxw * .5 - 70); xx < bx - pxw * .5 - 5; xx++) { const d = Math.abs(now[yy * W + xx] - ref[yy * W + xx]); gs += d; gm = Math.max(gm, d); n++; }
+  g.pipeline.final.u.uGrain.value = .011; if (!g.__keepBox) { g.scene.remove(b); g.debug.frozen = false; } return { flicker, sparklePct: sparkle, ghostMean: +(gs / n).toFixed(2), ghostMax: +gm.toFixed(0) };
+}
