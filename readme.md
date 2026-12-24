@@ -3,7 +3,6 @@
 open-world prehistoric survival game that runs in the browser. three.js r188, webgl2, native es modules, no build step. every model, texture and sound is produced by scripts in this repository.
 
 **play:** https://before-names.pages.dev (desktop chrome or edge, 79 mb first load)
-**video:** [releases](https://github.com/prempalhade3-code/webgl-prehistoric-world/releases)
 
 ![predator under lightning](media/storm.jpg)
 
