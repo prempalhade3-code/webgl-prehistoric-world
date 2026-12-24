@@ -1,0 +1,10 @@
+// Requests painted textures from the worker; each resolves once and is exposed as a CSS variable (--wall, --hide, --raw).
+let W, n = 0; const wait = new Map();
+export function paintJob(msg, transfer = []) { W ||= Object.assign(new Worker(new URL('./texworker.js', import.meta.url), { type: 'module' }), { onmessage: (e) => { const r = wait.get(e.data.id); wait.delete(e.data.id); if (e.data.error) { console.error('[ui] texture', e.data.error); r?.(null); } else r?.(e.data); }, onerror: (e) => console.error('[ui] texture worker', e.message) }); const id = ++n; return new Promise((r) => { wait.set(id, r); W.postMessage({ ...msg, id }, transfer); }); }
+const JOBS = { hide: { kind: 'hide', w: 1180, h: 700, seed: 3, edge: 26 }, raw: { kind: 'hide', w: 1240, h: 820, seed: 14, base: [142, 111, 74], hi: [190, 158, 114], edge: 30, burn: .7 }, wall: { kind: 'limestone', w: 1900, h: 760, seed: 8, alpha: false } };
+const got = {}; export const texture = (k) => got[k] ||= paintJob(JOBS[k]).then((r) => { if (!r?.blob) return null; const u = URL.createObjectURL(r.blob); document.documentElement.style.setProperty('--' + k, `url(${u})`); return { url: u, ms: r.ms }; });
+/** the inked map of the whole world as an ImageBitmap (2048 square). Copies are strided so the main thread cost stays near 10 ms */
+let mapP; export const inkMap = (world) => mapP ||= (() => {
+  const N = 1024, H = new Uint16Array(N * N), W2 = new Uint8Array(N * N), s = 4, h = world.H, w = world.W; for (let y = 0; y < N; y++) { const a = y * s * 4096, b = y * 2 * 2048; for (let x = 0; x < N; x++) { const i = y * N + x; H[i] = h[a + x * s]; const l = w[b + x * 2]; W2[i] = l && (l - 1) * world.ws + world.wo > H[i] * world.hs + world.ho + .15 ? 1 : 0; } }
+  const A = world.A.slice(), B = world.B.slice(); return paintJob({ kind: 'map', H, W: W2, A, B, N, hs: world.hs, ho: world.ho, rivers: world.rivers, falls: world.waterfalls }, [H.buffer, W2.buffer, A.buffer, B.buffer]).then((r) => (r && console.log(`[ui] map inked ${r.ms.toFixed(0)}ms`), r?.bitmap || null));
+})();
