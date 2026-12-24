@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Before Names</title>
+<style>
+html,body{margin:0;height:100%;background:#0b0806;overflow:hidden;color:#e9dec6;font-family:Optima,Candara,"Gill Sans","Gill Sans MT","Noto Sans",sans-serif}
+#c{position:fixed;inset:0;width:100vw;height:100vh;display:block;outline:none}
+#ui{position:fixed;inset:0;z-index:10;pointer-events:none}
+#boot{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(60vmax 46vmax at 50% 44%,#3a291b 0,#21160e 42%,#0b0806 78%);transition:opacity 1.2s;z-index:50}
+#boot .in{display:flex;flex-direction:column;align-items:center}
+#boot canvas{width:min(46vh,380px);height:min(46vh,380px)}
+#boot .l{font:italic clamp(15px,2.3vh,20px)/1.5 "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;height:1.6em;margin-top:2.2vh;color:#e2d5b8;transition:opacity .7s;text-align:center}
+#boot .b{width:220px;height:2px;background:#e9dec61c;margin-top:2.6vh}#boot .b i{display:block;height:100%;width:0;background:#b8622c;transition:width .3s}
+#boot .m{font-size:12px;letter-spacing:.06em;color:#b3a585;margin-top:12px;min-height:1.4em;text-align:center;max-width:80vw}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script></head>
+<body><canvas id="c" tabindex="0"></canvas><div id="ui"></div><div id="boot"><div class="in"><canvas width="760" height="760" aria-hidden="true"></canvas><div class="l"></div><div class="b"><i></i></div><div class="m">Waking the world…</div></div></div>
+<script type="module" src="./src/ui/loading.js"></script>
+<script type="module" src="./src/main.js"></script></body></html>
