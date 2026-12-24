@@ -1,0 +1,3 @@
+<!doctype html><canvas id=c></canvas><script>
+const g=c.getContext('webgl2',{powerPreference:'high-performance'});const e=g.getExtension('WEBGL_debug_renderer_info');
+window.info={r:g.getParameter(e.UNMASKED_RENDERER_WEBGL),clip:!!g.getExtension('EXT_clip_control'),cbf:!!g.getExtension('EXT_color_buffer_float'),tq:!!g.getExtension('EXT_disjoint_timer_query_webgl2'),md:!!g.getExtension('WEBGL_multi_draw'),par:!!g.getExtension('KHR_parallel_shader_compile'),aniso:!!g.getExtension('EXT_texture_filter_anisotropic'),astc:!!g.getExtension('WEBGL_compressed_texture_astc'),max:g.getParameter(g.MAX_TEXTURE_SIZE),units:g.getParameter(g.MAX_TEXTURE_IMAGE_UNITS),vary:g.getParameter(g.MAX_VARYING_VECTORS),webgpu:!!navigator.gpu};window.__ready=true</script>
