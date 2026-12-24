@@ -1,0 +1,67 @@
+// Waterfalls: three free-falling veils per fall, advected in fall-time coordinates (texture accelerates and stretches with the water), plus rising mist at the base and drifting veils down the tall ones.
+import * as THREE from 'three';
+import { clamp, rng } from '../core/util.js';
+import { OPTICS } from './glsl.js';
+const ROWS = 72, CROSS = 7, LAYERS = 3, VT = 24, G = 9.81;
+const TRAJ = /* glsl */`
+float fallTime(float h){ float x=exp(min(h*${(G / VT / VT).toFixed(6)},40.)); return ${(VT / G).toFixed(4)}*log(x+sqrt(max(x*x-1.,0.))); }
+float fallOut(float h,float v0){ float T=fallTime(h); return v0*2.6*(1.-exp(-T/2.6))+h*.012; }
+float fallWidth(float h,float w){ return w*(.92+.75*(1.-exp(-h/45.))+h*.0062); }
+`;
+export class Falls {
+  constructor(ctx, water) {
+    this.ctx = ctx; this.water = water; const { world, scene } = ctx, F = this.list = []; const lips = water.rivers.strips.filter((s) => s.endsAtFall);
+    for (const w of world.waterfalls) { let b = null, bd = 18; for (const s of lips) { const d = Math.hypot(s.lip[0] - w.x, s.lip[2] - w.z); if (d < bd) { bd = d; b = s; } } const L = b ? b.lip : [w.x, w.top, w.z, w.dir[0], w.dir[1]]; const l = Math.hypot(w.dir[0], w.dir[1]) || 1, H = L[1] - w.bottom; if (H < 6) continue; F.push({ x: L[0], y: L[1], z: L[2], dx: w.dir[0] / l, dz: w.dir[1] / l, w: Math.max(w.width, 2.6), H, bottom: w.bottom, lit: new THREE.Vector4(1, 1, 1, 1) }); }
+    for (const f of F) { const T = VT / G * Math.acosh(Math.exp(Math.min(f.H * G / VT / VT, 40))), o = 2.2 * 2.6 * (1 - Math.exp(-T / 2.6)) + f.H * .012; this._path(f, world); f.bo = Math.max(o, f.off[ROWS - 1]); f.k = f.bo / o; f.bx = f.x + f.dx * f.bo; f.bz = f.z + f.dz * f.bo; f.S = clamp(Math.sqrt(f.H / 150), .35, 1.8); }
+    const n = F.length, nv = n * LAYERS * ROWS * CROSS, P = new Float32Array(nv * 3), A = new Float32Array(nv * 4), B = new Float32Array(nv * 4), O = new Float32Array(nv), ix = []; let v = 0;
+    F.forEach((f, i) => { for (let l = 0; l < LAYERS; l++) for (let r = 0; r < ROWS; r++) for (let c = 0; c < CROSS; c++) { P.set([c / (CROSS - 1) * 2 - 1, (r / (ROWS - 1)) ** 1.8, l], v * 3); A.set([f.x, f.y, f.z, f.H], v * 4); B.set([f.dx, f.dz, f.w, i], v * 4); O[v] = f.off[r]; if (r < ROWS - 1 && c < CROSS - 1) ix.push(v, v + CROSS, v + 1, v + 1, v + CROSS, v + CROSS + 1); v++; } });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aA', new THREE.BufferAttribute(A, 4)); g.setAttribute('aB', new THREE.BufferAttribute(B, 4)); g.setAttribute('aO', new THREE.BufferAttribute(O, 1)); { const D = this.ix = new THREE.BufferAttribute(new Uint32Array(ix.length), 1); D.setUsage(THREE.DynamicDrawUsage); g.setIndex(D); this.g = g; this.sig = ''; } this.lit = { value: F.map((f) => f.lit) }; const N = Math.max(1, n); if (!n) this.lit.value.push(new THREE.Vector4());
+    const base = { uLit: this.lit, uMaps: water.uniforms.uMaps, uType: water.uniforms.uType };
+    this.mat = ctx.shaderMaterial({ name: 'waterfall', transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { ...base }, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+      vertexShader: `#include <pw_common>\n${TRAJ} uniform vec4 uLit[${N}]; attribute vec4 aA,aB; attribute float aO; varying vec4 vF; varying vec3 vW; varying float vZ,vT,vLit; varying vec2 vD;
+void main(){ float H=aA.w,h=H*position.y,l=position.z; float d0=distance(cameraPosition,aA.xyz-vec3(0.,h,0.)); float w=max(fallWidth(h,aB.z)*(l<.5?1.:l<1.5?.78:1.32),d0*.0021); float o=max(fallOut(h,2.2+.5*l)+(l-1.)*(.12+min(h*.012,1.1)),aO+.3*l); vec2 sd=vec2(-aB.y,aB.x); float T=fallTime(h);
+ vec3 p=aA.xyz+vec3(aB.x,0.,aB.y)*o+vec3(sd.x,0.,sd.y)*position.x*w*.5; p.y-=h; float sway=(pwNoise(vec2(T*1.1-uTime*.9,l*7.+aB.w))-.5)*min(h*.02,3.)*(.4+l*.5); p.xz+=sd*sway+uWind.xy*uWind.z*pow(position.y,1.6)*H*.030*(l+.2); p.y+=.12*smoothstep(1.5,0.,h);
+ vec4 L=uLit[int(aB.w+.5)]; float k=position.y*3.; vLit=k<1.?mix(L.x,L.y,k):k<2.?mix(L.y,L.z,k-1.):mix(L.z,L.w,k-2.); vF=vec4(position.x,h,w,l+aB.w*3.); vD=aB.xy; vT=T; vW=p; vec4 m=viewMatrix*vec4(p,1.); vZ=-m.z; gl_Position=projectionMatrix*m; }`,
+      fragmentShader: `precision highp sampler2DArray;\n#include <pw_common>\nuniform sampler2DArray uMaps; uniform sampler2D uSceneColor; uniform vec2 uResolution; varying vec4 vF; varying vec3 vW; varying float vZ,vT,vLit; varying vec2 vD;
+void main(){ float h=vF.y,l=mod(vF.w,3.),sd=vF.w*.317; float x=vF.x*vF.z*.5; float tt=vT-uTime*(1.+.05*l); float far=smoothstep(200.,1200.,vZ);
+ float n1=texture(uMaps,vec3(x/6.1+sd,tt*.42+sd*3.,2.)).r, n2=texture(uMaps,vec3(x/2.7+sd*2.,tt*.9+sd,3.)).b, cl=texture(uMaps,vec3(x/17.+sd,tt*.21+sd*7.,2.)).b, pf=texture(uMaps,vec3(x/11.+sd,tt*.27,3.)).g;
+ float b=smoothstep(8.,110.,h); float s=mix(n1*.62+n2*.38,n1*.32+n2*.13+pf*.55,b*.8)+(cl-.5)*mix(.18,.75,b); float dn=mix(l<.5?.86:.62,l<.5?.58:.42,b); float a=smoothstep(1.-dn-.12,1.-dn+mix(.30,.46,b),s);
+ float e=abs(vF.x)+(n1-.5)*.55+(cl-.5)*.35*b; a*=1.-smoothstep(.55,1.02,e); a*=smoothstep(-.05,.5,h+n1*.4)*mix(1.,.72,b)*(l>1.5?.55:1.); a=mix(a,max(a,.62*(1.-smoothstep(.5,1.,abs(vF.x)))),far);
+ float sc=texture(uSceneColor,gl_FragCoord.xy/uResolution).a; a*=smoothstep(0.,1.2+h*.01,sc-vZ+.4); if(a<.004) discard;
+ vec3 V=normalize(vW-cameraPosition); float mu=dot(V,uSunDir); vec3 up=pwSky(vec3(vD.x*.5,.75,vD.y*.5),5.); float wr=.45+.55*max(dot(normalize(vec3(vD.x,.35,vD.y)),uSunDir),0.); float sh=mix(.16,1.,smoothstep(.22,.80,s)); vec3 sun=uSunColor*vLit*step(-.02,uSunDir.y);
+ vec3 c=vec3(.80,.84,.86)*(up*.70*sh+sun*(.165*wr*sh+.34*min(pwHG(mu,.55),.7)*sh)); vec3 glass=up*.35+vec3(.02,.045,.045)*(up+sun*.25); c=mix(glass,c,smoothstep(.2,3.5,h+n1*2.5)*.75+.25*n2);
+ vec4 A=pwAtmos(cameraPosition,vW); c=c*A.a+A.rgb; gl_FragColor=vec4(c*a,a); }` });
+    this.mesh = new THREE.Mesh(g, this.mat); this.mesh.frustumCulled = false; this.mesh.layers.set(1); this.mesh.renderOrder = 5; scene.add(this.mesh);
+    // --- mist: instanced soft puffs for the falls near the camera
+    const q = new THREE.InstancedBufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); q.setIndex([0, 1, 2, 0, 2, 3]); const M = this.M = 3 * 64, I = this.iB = new THREE.InstancedBufferAttribute(new Float32Array(M * 4), 4), J = this.iS = new THREE.InstancedBufferAttribute(new Float32Array(M * 4), 4), K = this.iD = new THREE.InstancedBufferAttribute(new Float32Array(M * 4), 4); q.setAttribute('iB', I); q.setAttribute('iS', J); q.setAttribute('iD', K); q.instanceCount = 0;
+    this.mist = new THREE.Mesh(q, ctx.shaderMaterial({ name: 'fall-mist', transparent: true, depthWrite: false, depthTest: true, uniforms: { ...base }, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+      vertexShader: `#include <pw_common>\n${TRAJ} uniform vec4 uLit[${N}]; attribute vec4 iB,iS,iD; varying vec2 vU; varying vec4 vP; varying vec3 vW; varying float vZ,vLit,vH;
+void main(){ float S=iD.w,ty=iD.z; float life=mix(5.5,9.,iS.y)*mix(.7,1.25,S/1.8); float ag=uTime/life+iS.x; float cy=floor(ag); ag-=cy; vec2 r=pwHash22(vec2(iS.x*91.7+cy*1.37,iS.y*57.1+cy)); float an=r.x*6.2832; vec3 p=iB.xyz; float sz,al;
+ if(ty<.5){ float R=S*(1.2+5.5*sqrt(r.y)); p.xz+=vec2(cos(an),sin(an))*R*(.35+1.3*ag)+iD.xy*S*(1.+7.*ag); p.y+=S*(.4+ag*(4.+12.*iS.z)*(1.-.35*ag)); p.xz+=uWind.xy*uWind.z*ag*ag*18.*S; sz=S*mix(2.2,8.5,sqrt(ag))*(.7+.6*iS.w); al=.17*smoothstep(0.,.12,ag)*pow(1.-ag,1.3); }
+ else { float H=iB.w; float h=H*(.12+.88*fract(iS.z+cy*.618)); h+=ag*life*7.; h=min(h,H); p.y+=H-h; vec2 o=iD.xy*(fallOut(h,2.6)-fallOut(H,2.2)); p.xz+=o+(r-.5)*fallWidth(h,3.)*1.2+uWind.xy*uWind.z*ag*life*1.5; sz=S*mix(1.4,6.5,ag)*(.6+.7*iS.w); al=.20*smoothstep(0.,.2,ag)*(1.-ag); }
+ vec4 m=viewMatrix*vec4(p,1.); float c=cos(an+ag*.6),s=sin(an+ag*.6); vU=position.xy; vec2 of=mat2(c,s,-s,c)*position.xy*sz; m.xy+=of; vH=(p.y+of.x*viewMatrix[1][0]+of.y*viewMatrix[1][1]-iB.y+.3)/sz; vZ=-m.z; al*=smoothstep(sz*.25,sz*1.1,vZ)*(1.-smoothstep(1500.,2200.,vZ)); vP=vec4(al,r,sz); vW=p; gl_Position=projectionMatrix*m; }`,
+      fragmentShader: `precision highp sampler2DArray;\n#include <pw_common>\nuniform sampler2DArray uMaps; uniform sampler2D uSceneColor; uniform vec2 uResolution; varying vec2 vU; varying vec4 vP; varying vec3 vW; varying float vZ,vLit,vH;
+void main(){ float r=dot(vU,vU); if(r>1.) discard; float n=texture(uMaps,vec3(vU*.31+vP.yz*7.,3.)).g; float a=vP.x*pow(1.-r,1.4)*smoothstep(.30,.95,n+.25*(1.-r)); float sc=texture(uSceneColor,gl_FragCoord.xy/uResolution).a; a*=smoothstep(0.,vP.w*.5,sc-vZ)*smoothstep(-.05,.45,vH); if(a<.002) discard;
+ vec3 V=normalize(vW-cameraPosition); float mu=dot(V,uSunDir); vec3 up=pwSky(vec3(0.,1.,0.),5.); float sh=.75+.5*n*(.5+.5*vU.y); vec3 c=vec3(.88)*(up*.85*sh+uSunColor*step(0.,uSunDir.y)*(.11*sh+min(pwHG(mu,.65),.8)*.4));
+ float bw=degrees(acos(clamp(-mu,-1.,1.))); vec3 q=1.-smoothstep(vec3(0.),vec3(1.15),abs(bw-vec3(42.2,41.2,40.3))); float b2=1.-smoothstep(0.,2.6,abs(bw-52.)); c+=uSunColor*q*vec3(.16,.13,.17)*step(.02,uSunDir.y)+uSunColor*b2*.006;
+ vec4 A=pwAtmos(cameraPosition,vW); c=c*A.a+A.rgb; gl_FragColor=vec4(c*a,a); }` })); this.mist.frustumCulled = false; this.mist.layers.set(2); this.mist.renderOrder = 20; scene.add(this.mist); this.near = []; this.k = 0; this.t = 0; this.r = rng(77); this._o = new THREE.Vector3();
+  }
+  update(ctx, dt) {
+    const F = this.list; if (!F.length) return; this._cull(ctx.camera); const c = ctx.camera.position, S = ctx.U.uSunDir.value;
+    { const f = F[this.k++ % F.length], o = this._o, v = [0, 0, 0, 0]; for (let i = 0; i < 4; i++) { const h = f.H * (i === 3 ? .97 : i / 3) + 1; o.set(f.bx + f.dx * 9, f.y - h, f.bz + f.dz * 9); v[i] = S.y > .01 && ctx.world.raycastTerrain(o, S, 900) === Infinity ? 1 : .12; } const e = ctx.time.frame < 40 ? 1 : .25; f.lit.set(f.lit.x + (v[0] - f.lit.x) * e, f.lit.y + (v[1] - f.lit.y) * e, f.lit.z + (v[2] - f.lit.z) * e, f.lit.w + (v[3] - f.lit.w) * e); }
+    this.t -= dt; for (const f of F) { const dy = clamp(c.y, f.bottom, f.y) - c.y; f.d = Math.hypot(f.bx - c.x, f.bz - c.z, dy); } if (this.t > 0 && this.near.length) return this.churn(dt); this.t = .5; const N = F.filter((f) => f.d < 2000).sort((a, b) => a.d - b.d).slice(0, 3); const id = N.map((f) => F.indexOf(f)).join(); if (id !== this.id) { this.id = id; this.near = N; const A = this.iB.array, B = this.iS.array, D = this.iD.array, r = this.r; let k = 0; const per = Math.round(64 * Math.min(1, ctx.quality.get('fx.particles')));
+      for (const f of N) for (let i = 0; i < per; i++, k++) { A.set([f.bx, f.bottom + .3, f.bz, f.H], k * 4); B.set([r(), r(), r(), r()], k * 4); const ty = f.H > 60 && i % 3 === 2 ? 1 : 0, m = ty ? f.k : 1; D.set([f.dx * m, f.dz * m, ty, f.S], k * 4); } this.iB.needsUpdate = this.iS.needsUpdate = this.iD.needsUpdate = true; this.mist.geometry.instanceCount = k; } this.mist.visible = N.length > 0; this.near = N;
+  }
+  /** outward distance per row: free fall, pushed out wherever the cliff leans into it */
+  _path(f, world) {
+    const o = f.off = new Float32Array(ROWS), sx = -f.dz * f.w * .3, sz = f.dx * f.w * .3; let last = 0; for (let r = 0; r < ROWS; r++) { const h = f.H * (r / (ROWS - 1)) ** 1.8, T = VT / G * Math.acosh(Math.exp(Math.min(h * G / VT / VT, 40))); let d = Math.max(last, 2.2 * 2.6 * (1 - Math.exp(-T / 2.6)) + h * .012); if (h > 2 && h < f.H - 3) { const y = f.y - h, s = d; while (d < s + 70) { let hit = false; for (let k = -1; k <= 1; k++) if (world.heightAt(f.x + f.dx * d + sx * k, f.z + f.dz * d + sz * k) > y - .4) hit = true; if (!hit) break; d += .5; } if (d >= s + 70) d = s; else if (d > s) d += .35; } o[r] = last = d; }
+    for (let it = 0; it < 6; it++) for (let r = 1; r < ROWS - 1; r++) o[r] = Math.max(o[r], .5 * (o[r - 1] + o[r + 1]));
+  }
+  /** index of the falls in view; far ones use a quarter of the rows */
+  _cull(cam) {
+    const c = cam.position, e = cam.matrixWorld.elements; let sig = ''; const lod = this.list.map((f) => { const y = Math.max(f.bottom, Math.min(f.y, c.y)), d = Math.hypot(f.x - c.x, y - c.y, f.z - c.z), al = -((f.x - c.x) * e[8] + (f.y - f.H / 2 - c.y) * e[9] + (f.z - c.z) * e[10]); const l = al < -(f.H / 2 + 40) ? 0 : d > 600 ? 1 : 2; sig += l; return l; }); if (sig === this.sig) return; this.sig = sig; const X = this.ix.array; let k = 0;
+    lod.forEach((m, i) => { if (!m) return; const dr = m === 1 ? 4 : 1, dc = m === 1 ? 3 : 1; for (let l = 0; l < LAYERS; l++) { const b = (i * LAYERS + l) * ROWS * CROSS; for (let r = 0; r < ROWS - 1; r += dr) { const n = Math.min(ROWS - 1, r + dr); for (let q = 0; q < CROSS - 1; q += dc) { const a = b + r * CROSS + q, d = b + n * CROSS + q; X[k++] = a; X[k++] = d; X[k++] = a + dc; X[k++] = a + dc; X[k++] = d; X[k++] = d + dc; } } } }); this.g.setDrawRange(0, k); this.ix.needsUpdate = true; this.tris = k / 3;
+  }
+  /** plunge pool: keeps the ripple field boiling when the player stands nearby */
+  churn(dt) { const f = this.near[0]; if (!f || f.d > 34 || dt <= 0) return; if (Math.random() < dt * 14) { const a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * f.S * 2.2; this.water.sim.add(f.bx + Math.cos(a) * r, f.bz + Math.sin(a) * r, .35 + Math.random() * .5, (Math.random() - .6) * 2.4, .8); if (Math.random() < .5) this.water.spray?.burst(f.bx + Math.cos(a) * r, f.bottom, f.bz + Math.sin(a) * r, .35 * f.S); } }
+}
