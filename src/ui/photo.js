@@ -1,0 +1,10 @@
+// Photo mode: time stops, the eye leaves the body. Keys only, so the mouse can stay on the view.
+import { h, clamp } from './dom.js';
+export function photo(ui) {
+  const { ctx } = ui, cam = ctx.camera, sky = ctx.sky, fx = ctx.pipeline?.fx, keep = { fov: cam.fov, hours: sky?.hours, fly: ctx.debug.fly, focus: fx?.focus, fd: fx?.focusDist }, o = cam.position.clone(), bar = h('div.sh', {}), el = h('div.scr.photo', {}, bar); let foc = 0, busy = false;
+  const say = (s) => { bar.textContent = s || `WASD, Space and Ctrl move  ·  wheel lens ${Math.round(cam.fov)}°  ·  Z X hour ${(sky?.hours ?? 12).toFixed(1)}  ·  F focus ${foc ? foc + ' m' : 'off'}  ·  Enter keep  ·  O hide words  ·  Esc leave`; }; say(); ctx.debug.fly = true; ui.lock();
+  const shoot = () => { if (busy) return; busy = true; ctx.step(performance.now(), 0); ctx.canvas.toBlob((b) => { const a = h('a', { download: `before-names-${Date.now()}.png`, href: URL.createObjectURL(b) }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); busy = false; say('Kept'); setTimeout(() => say(), 1400); }, 'image/png'); };
+  return { el, live: true, freeze: true, key(c) { if (c === 'Enter') shoot(); else if (c === 'KeyO') bar.hidden = !bar.hidden; else if ((c === 'KeyZ' || c === 'KeyX') && sky?.setTime) { sky.setTime(sky.hours + (c === 'KeyX' ? .4 : -.4)); say(); } else if (c === 'KeyF') { foc = { 0: 3, 3: 8, 8: 25, 25: 80, 80: 0 }[foc]; if (fx) { fx.focus = foc ? 1 : 0; fx.focusDist = foc; } say(); } else return false; return true; },
+    update() { const w = ctx.input.wheel; if (w) { cam.fov = clamp(cam.fov + w * 2, 14, 90); cam.updateProjectionMatrix(); say(); } const d = cam.position.distanceTo(o); if (d > 90) cam.position.sub(o).multiplyScalar(90 / d).add(o); const g = ctx.world.heightAt(cam.position.x, cam.position.z) + .25; if (cam.position.y < g) cam.position.y = g; cam.updateMatrixWorld(); },
+    close() { ctx.debug.fly = keep.fly; cam.fov = keep.fov; cam.updateProjectionMatrix(); if (keep.hours !== undefined) sky.setTime?.(keep.hours); if (fx) { fx.focus = keep.focus; fx.focusDist = keep.fd; } } };
+}
