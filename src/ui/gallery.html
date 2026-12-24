@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>paint gallery (dev)</title><style>body{margin:0;background:#8f7a5f;color:#1b1511;font:12px Optima,serif}#g{display:flex;flex-wrap:wrap;gap:6px;padding:8px}figure{margin:0;text-align:center}</style>
+<script type="importmap">{"imports":{"three":"../../vendor/three/three.module.js"}}</script><div id="g"></div>
+<script type="module">
+const P=new URLSearchParams(location.search),g=document.getElementById('g'),show=P.get('show')||'beasts',add=(c,t,w)=>{const f=document.createElement('figure');if(w)c.style.width=w+'px';f.append(c,document.createElement('br'),t||'');g.append(f)};
+if(P.get('bg'))document.body.style.background=P.get('bg');
+if(show==='beasts'){const m=await import('./beasts.js');const ids=P.get('id')?P.get('id').split(','):m.beastIds,w=+(P.get('w')||400),h=+(P.get('h')||230);for(const id of ids){const t0=performance.now();for(const lv of (P.get('lv')||'2').split(',')){add(m.paintBeast(id,w,h,{level:+lv,t:+(P.get('t')||0)}),id+' '+lv)}console.log('[beast]',id,(performance.now()-t0).toFixed(1))}}
+if(show==='letters'){const m=await import('./letters.js');for(const s of (P.get('text')||'BEFORE|NAMES|ABCDEFGHIJKLM|NOPQRSTUVWXYZ|0123456789 &?!|The Inventory').split('|')){const t0=performance.now();add(m.lettering(s,{size:+(P.get('size')||70)}),'');console.log('[letters]',s,(performance.now()-t0).toFixed(1))}}
+if(show==='icons'){const m=await import('./icons.js');for(const id of (P.get('id')?P.get('id').split(','):m.sampleIds)){add(m.icon(id,+(P.get('w')||112)),id)}}
+if(show==='marks'){const m=await import('./icons.js');for(const id of m.markIds){add(m.mark(id,96,P.get("col")?"#"+P.get("col"):undefined),id)}}
+window.__ready=true;
+</script>
+<script type="module">
+const P=new URLSearchParams(location.search);if(P.get('show')==='tex'){window.__ready=false;const m=await import('./textures.js');for(const k of (P.get('id')||'hide,raw,wall').split(',')){const r=await m.texture(k);console.log('[tex]',k,r?.ms);const i=new Image();i.src=r.url;i.style.width=(P.get('w')||600)+'px';await i.decode();document.getElementById('g').append(i)}window.__ready=true}
+if(P.get('show')==='map'){window.__ready=false;const g=async n=>(await fetch('../../assets/world/'+n));const j=await(await g('world.json')).json(),b=async(n,T)=>new T(await(await g(n)).arrayBuffer());const w={H:await b('height.bin',Uint16Array),W:await b('water.bin',Uint16Array),A:await b('maskA.bin',Uint8Array),B:await b('maskB.bin',Uint8Array),rivers:j.rivers,waterfalls:j.waterfalls,hs:(j.heightMax-j.heightMin)/65535,ho:j.heightMin,ws:(j.waterMax-j.waterMin)/65534,wo:j.waterMin};const m=await import('./textures.js');const t=performance.now();const bm=await m.inkMap(w);console.log('[map] total',performance.now()-t);const c=document.createElement('canvas'),r=(P.get('r')||'0,0,2048,2048').split(',').map(Number);c.width=1000;c.height=1000;const q=c.getContext('2d');q.fillStyle='#b39467';q.fillRect(0,0,1000,1000);q.drawImage(bm,...r,0,0,1000,1000);document.getElementById('g').append(c);window.__ready=true}
+</script>
