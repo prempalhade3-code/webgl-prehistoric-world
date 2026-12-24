@@ -1,0 +1,18 @@
+// Logic-only creature runtime for the headless simulation, or when src/creatures is missing. Same API, no visuals.
+import * as THREE from 'three';
+import { clamp, angDiff } from '../core/util.js';
+import { SP } from './species.js';
+const DUR = { roar: 3.5, call: 1.3, bite: 1.2, tailswipe: 1.8, stomp: 2, charge: 1.6, eat: 5, drink: 5, sniff: 1.8, threat: 2, flinch: .7, shake: 1.6, lunge: 1.1, takeoff: .8, land: 1.2 }, HIT = new Set(['bite', 'tailswipe', 'stomp', 'charge', 'lunge']); let uid = 1;
+class MockCreature {
+  constructor(sys, id, o) { const S = SP[id]; this.sys = sys; this.id = id; this.uid = uid++; this.S = S; this.spec = { id, length: S.len, hipHeight: S.hip, walkSpeed: S.walk, trotSpeed: S.trot, runSpeed: S.run, flySpeed: S.fly, turnRate: S.turn, mass: S.mass, bodyRadius: S.r }; this.scale = o.scale || 1; this.yaw = o.yaw || 0; this.speed = 0; this.pos = new THREE.Vector3(o.x, 0, o.z); this.alive = !o.dead; this.lod = 0; this.want = { h: this.yaw, v: 0 }; this.a = null; this.flying = o.alt > 3; this.altitude = o.alt || 0; this.alt = o.alt || 0; this.brain = null; this.ground(); }
+  ground() { const w = this.sys.ctx.world; this.pos.y = w.heightAt(this.pos.x, this.pos.z) + this.alt; }
+  headPos(o = new THREE.Vector3()) { const S = this.S, k = this.scale; return o.set(this.pos.x + Math.sin(this.yaw) * S.len * .38 * k, this.pos.y + S.eye * k, this.pos.z + Math.cos(this.yaw) * S.len * .38 * k); }
+  mouthPos(o = new THREE.Vector3()) { this.headPos(o); if (this.a?.o?.target) { const T = this.a.o.target; o.y = clamp(T.y + 1, this.pos.y, this.pos.y + this.S.eye * 1.3); } return o; }
+  setMove(h, v, alt) { this.want.h = h; this.want.v = v; if (alt > 0) this.altitude = alt; return this; } setAltitude(a) { this.altitude = a; } stop() { this.want.v = 0; this.want.h = this.yaw; } lookAt() { } setPose(p) { this.pose = p; } get busy() { return !!this.a; }
+  act(name, o = {}) { if (name === 'die') { if (this.alive) { this.alive = false; this.sys.ctx.events.emit('creature:death', this); } return Promise.resolve(true); } if (name === 'land') { this.altitude = 0; this.landing = true; return Promise.resolve(true); } this.a = { name, o, t: 0, T: DUR[name] || 1 }; if (name === 'takeoff') { this.flying = true; this.landing = false; } return Promise.resolve(true); }
+  step(dt) { if (!this.alive) return; const S = this.S, w = this.want, a = this.a; if (a) { a.t += dt; if (!a.hit && a.t > a.T * .45) { a.hit = true; if (HIT.has(a.name)) this.sys.ctx.events.emit('creature:hit', this, this.mouthPos(), a.name); } if (a.t >= a.T) this.a = null; } const lock = a && (a.name === 'eat' || a.name === 'tailswipe' || a.name === 'roar'), e = angDiff(this.yaw, w.h), tr = S.turn * 1.15 * dt; if (!lock) this.yaw += clamp(e, -tr, tr); const vt = lock ? 0 : w.v * clamp(1.35 - Math.abs(e) / 1.1, .12, 1); this.speed += clamp(vt - this.speed, -6 * dt, (S.run * .35 + 1) * dt); this.pos.x += Math.sin(this.yaw) * this.speed * dt; this.pos.z += Math.cos(this.yaw) * this.speed * dt; if (this.flying) { this.alt += clamp(this.altitude - this.alt, -8 * dt, 5 * dt); if (this.landing && this.alt < .2) { this.flying = this.landing = false; this.alt = 0; } } this.ground(); }
+}
+export class MockCreatures {
+  constructor(ctx) { this.ctx = ctx; this.list = []; this.species = {}; } spawn(id, o) { const c = new MockCreature(this, id, o); this.list.push(c); return c; } despawn(c) { const k = this.list.indexOf(c); if (k >= 0) this.list.splice(k, 1); c.gone = true; }
+  nearest(x, z, r = 1e9, f) { let b = null, m = r * r; for (const c of this.list) { const d = (c.pos.x - x) ** 2 + (c.pos.z - z) ** 2; if (d < m && (!f || f(c))) { m = d; b = c; } } return b; } update(ctx, dt) { for (const c of this.list) c.step(dt); }
+}
