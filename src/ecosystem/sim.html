@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>ecosystem sim</title>
+<script type="importmap">{"imports":{"three":"../../vendor/three/three.module.js","three/addons/":"../../vendor/three/addons/"}}</script>
+<pre id="o" style="font:12px monospace">running</pre>
+<script type="module">
+// Headless ecology test. ?days=5 fast abstract world | ?near=x,z&min=10 full brains around a point with logic-only creatures
+import * as THREE from 'three'; import { WorldMap } from '../world/worldmap.js'; import { Physics } from '../world/physics.js'; import { Events, rng } from '../core/util.js'; import { U } from '../core/globals.js'; import Eco from './index.js'; import { ACTS } from './species.js';
+const P = new URLSearchParams(location.search), world = await new WorldMap().load('../../assets/world/'), ctx = { THREE, U, rng, world, params: P, events: new Events(), camera: new THREE.PerspectiveCamera(), time: {} }; ctx.physics = new Physics(world);
+const e = new Eco(ctx); e.opts.headless = true; await e.init(ctx); window.eco = e; window.ctx = ctx;
+window.report = () => { e.count(); const b = {}; for (const id in e.pop.budget) { const a = e.pop.budget[id]; let s = 0; for (const v of a) s += v; const o = {}; ACTS.forEach((n, i) => { const q = a[i] / s * 100; if (q > .8) o[n] = Math.round(q); }); b[id] = o; } let wet = 0, off = 0, bad = 0; for (const i of e.pop.inds) { if (i.S.aquatic || i.S.flyer) continue; if (Math.abs(i.x) > 4050 || Math.abs(i.z) > 4050) off++; if (world.depthAt(i.x, i.z) > Math.max(1.5, i.S.hip * 1.2)) wet++; if (!Number.isFinite(i.x)) bad++; } return { clock: e.clock.stamp(), K: e.pop.K, pop: e.stats.population, groups: e.pop.groups.length, births: e.pop.births, immigrants: e.pop.immigrants, deaths: e.pop.deaths, kills: e.pop.kills, hunts: e.pop.hunts, stolen: e.pop.stolen, budget: b, anom: e.pop.anom, deepNow: wet, off, bad, nav: e.nav.stats, brains: e.brains.length, stuckAt: e.stuckAt, notes: e.director.counts, log: e.log.slice(-12) }; };
+window.runDays = (d) => { const t0 = performance.now(), n = d * 2400 / 1.5; e.opts.focus = { x: 1e6, z: 1e6 }; for (let q = 0; q < n; q++) { e.t += 1.5; e.clock.update(1.5); e.nav.run(3000); e.pop.tickAll(1.5); e.director.t += 1.5; if (q % 8 === 0) { e.carcassTick(12); } } return Math.round(performance.now() - t0); };
+window.runNear = (x, z, min, dt = 1 / 15) => { e.opts.focus = { x, z }; const t0 = performance.now(), n = min * 60 / dt; let mx = 0; for (let q = 0; q < n; q++) { const a = performance.now(); e.update(ctx, dt); mx = Math.max(mx, performance.now() - a); } const t = performance.now() - t0; return { ms: Math.round(t), perTick: +(t / n).toFixed(3), max: +mx.toFixed(1) }; };
+document.getElementById('o').textContent = 'ready'; window.__ready = true;
+</script>
