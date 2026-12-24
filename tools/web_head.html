@@ -1,0 +1,12 @@
+<meta name="description" content="A living prehistoric world that runs in your browser. Free to play, no install."><meta property="og:title" content="Before Names"><meta property="og:description" content="A living prehistoric world that runs in your browser. Free to play, no install."><meta property="og:image" content="https://prempalhade3-code.github.io/before-names/preview.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<script>
+// phones cannot run this: say so instead of downloading 90 MB and crashing
+if (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 700) { window.stop(); document.open(); document.write('<body style="margin:0;height:100vh;display:grid;place-items:center;background:#0b0705 url(preview.jpg) center/cover;color:#e9dec6;font:18px/1.5 Georgia,serif;text-align:center"><div style="background:#0b0705cc;padding:2em 1.5em;margin:1em;border-radius:8px"><h1 style="font-weight:400;margin:0 0 .5em">Before Names</h1>This world is too big for a phone.<br>Open this link in Chrome on a computer.</div></body>'); document.close(); }
+</script>
+<script>
+// web build: large files ship compressed as .pak; unpack them on the way in
+(() => { const PAK = new Set(__PAK__), f0 = window.fetch.bind(window), base = new URL('.', location.href).href;
+  const unzip = async (r) => { const b = await r.arrayBuffer(), u = new Uint8Array(b, 0, 2); return u[0] === 0x1f && u[1] === 0x8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; };
+  const height = (b) => { const s = new Uint8Array(b), n = 4096, N = n * n, h = new Uint16Array(N); for (let i = 0; i < N; i++) { const z = s[i] | (s[i + N] << 8), d = (z >>> 1) ^ -(z & 1), x = i & 4095, y = i >> 12; h[i] = d + (x ? h[i - 1] : 0) + (y ? h[i - n] : 0) - (x && y ? h[i - n - 1] : 0); } return h.buffer; };
+  window.fetch = async (r, o) => { const u = new URL(typeof r === 'string' ? r : r.url || String(r), location.href).href, k = u.startsWith(base) ? u.slice(base.length) : ''; if (!PAK.has(k)) return f0(r, o); const p = await f0(u + '.pak'); if (!p.ok) return p; let b = await unzip(p); if (k.endsWith('world/height.bin')) b = height(b); return new Response(b, { status: 200, headers: { 'Content-Type': 'application/octet-stream' } }); }; })();
+</script>
