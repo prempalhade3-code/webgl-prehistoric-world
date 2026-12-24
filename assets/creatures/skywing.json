@@ -1,0 +1,270 @@
+{
+ "length": 4.2,
+ "hipHeight": 1.35,
+ "shoulderHeight": 1.75,
+ "mass": 110,
+ "biped": false,
+ "flyer": true,
+ "span": 8,
+ "walkSpeed": 1.1,
+ "trotSpeed": 2.6,
+ "runSpeed": 4.4,
+ "flySpeed": 14,
+ "turnRate": 1.6,
+ "bodyRadius": 0.5,
+ "id": "skywing",
+ "hit": [
+  {
+   "bone": "head",
+   "r": 0.379,
+   "part": "head"
+  },
+  {
+   "bone": "jaw",
+   "r": 0.271,
+   "part": "head"
+  },
+  {
+   "bone": "neck1",
+   "r": 0.138,
+   "part": "body"
+  },
+  {
+   "bone": "neck2",
+   "r": 0.108,
+   "part": "body"
+  },
+  {
+   "bone": "neck3",
+   "r": 0.081,
+   "part": "body"
+  },
+  {
+   "bone": "neck4",
+   "r": 0.069,
+   "part": "body"
+  },
+  {
+   "bone": "neck5",
+   "r": 0.065,
+   "part": "body"
+  },
+  {
+   "bone": "pelvis",
+   "r": 0.122,
+   "part": "body"
+  },
+  {
+   "bone": "spine1",
+   "r": 0.168,
+   "part": "body"
+  },
+  {
+   "bone": "spine2",
+   "r": 0.199,
+   "part": "body"
+  },
+  {
+   "bone": "tail1",
+   "r": 0.095,
+   "part": "tail"
+  },
+  {
+   "bone": "thigh_L",
+   "r": 0.059,
+   "part": "leg"
+  },
+  {
+   "bone": "shin_L",
+   "r": 0.036,
+   "part": "leg"
+  },
+  {
+   "bone": "foot_L",
+   "r": 0.026,
+   "part": "leg"
+  },
+  {
+   "bone": "wing1_L",
+   "r": 0.059,
+   "part": "leg"
+  },
+  {
+   "bone": "wing2_L",
+   "r": 0.047,
+   "part": "leg"
+  },
+  {
+   "bone": "thigh_R",
+   "r": 0.059,
+   "part": "leg"
+  },
+  {
+   "bone": "shin_R",
+   "r": 0.036,
+   "part": "leg"
+  },
+  {
+   "bone": "foot_R",
+   "r": 0.026,
+   "part": "leg"
+  },
+  {
+   "bone": "wing1_R",
+   "r": 0.059,
+   "part": "leg"
+  },
+  {
+   "bone": "wing2_R",
+   "r": 0.047,
+   "part": "leg"
+  }
+ ],
+ "legs": [
+  {
+   "name": "hind_L",
+   "bones": [
+    "thigh_L",
+    "shin_L",
+    "foot_L",
+    "toe_L"
+   ],
+   "ankleRest": [
+    0.18,
+    0.31,
+    -0.04
+   ],
+   "contactRest": [
+    0.18,
+    0.0,
+    0.06
+   ]
+  },
+  {
+   "name": "hind_R",
+   "bones": [
+    "thigh_R",
+    "shin_R",
+    "foot_R",
+    "toe_R"
+   ],
+   "ankleRest": [
+    -0.18,
+    0.31,
+    -0.04
+   ],
+   "contactRest": [
+    -0.18,
+    0.0,
+    0.06
+   ]
+  },
+  {
+   "name": "fore_L",
+   "bones": [
+    "wing1_L",
+    "wing2_L",
+    "wing3_L"
+   ],
+   "ankleRest": [
+    0.5,
+    0.06,
+    0.62
+   ],
+   "contactRest": [
+    0.5,
+    0.0,
+    0.62
+   ]
+  },
+  {
+   "name": "fore_R",
+   "bones": [
+    "wing1_R",
+    "wing2_R",
+    "wing3_R"
+   ],
+   "ankleRest": [
+    -0.5,
+    0.06,
+    0.62
+   ],
+   "contactRest": [
+    -0.5,
+    0.0,
+    0.62
+   ]
+  }
+ ],
+ "eyeHeight": 2.868,
+ "mouth": [
+  0.0,
+  2.541,
+  2.254
+ ],
+ "lid": {
+  "axis_L": [
+   0.288,
+   -0.0,
+   -0.9576
+  ],
+  "axis_R": [
+   0.288,
+   0.0,
+   0.9576
+  ],
+  "close": 1.0,
+  "note": "rotate lid_* about axis by +close rad (model axes) to shut the eye"
+ },
+ "eyeDir_L": [
+  0.9574,
+  -0.0197,
+  0.2879
+ ],
+ "wingTip_L": [
+  0.44,
+  3.1,
+  -2.05
+ ],
+ "jawOpenMax": 20,
+ "axes": "bone +Y to child, +X = animal left; +rotX: jaw opens, neck/head down, tail up, limb segments swing back",
+ "order": [
+  "root",
+  "pelvis",
+  "spine1",
+  "spine2",
+  "neck1",
+  "neck2",
+  "neck3",
+  "neck4",
+  "neck5",
+  "head",
+  "jaw",
+  "tongue1",
+  "tongue2",
+  "eye_L",
+  "lid_L",
+  "breath",
+  "throat",
+  "tail1",
+  "tail2",
+  "thigh_L",
+  "shin_L",
+  "foot_L",
+  "toe_L",
+  "wing1_L",
+  "wing2_L",
+  "wing3_L",
+  "wing4_L",
+  "eye_R",
+  "lid_R",
+  "thigh_R",
+  "shin_R",
+  "foot_R",
+  "toe_R",
+  "wing1_R",
+  "wing2_R",
+  "wing3_R",
+  "wing4_R"
+ ]
+}
